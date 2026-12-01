@@ -2437,7 +2437,7 @@ namespace AgentBridge.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to 'Supports image generation (text-to-image)'.
+        ///   Looks up a localized string similar to 'Supports text-to-image generation'.
         /// </summary>
         public static string ProviderSupportsImageGeneration {
             get {
