@@ -281,13 +281,21 @@ if (builder.Configuration["Sip:ListenPort"] == "5060")
 // DEBUG session, publish this instance's endpoint at User level so a manually-launched
 // FreeCAD inherits it and the chat connects with no manual env setup. The release build
 // clears it so the chat falls back to its built-in http://localhost:5290 default.
+try
+{
 #if DEBUG
-Environment.SetEnvironmentVariable("AGENTBRIDGE_URL",
-    (builder.Configuration["Urls"] ?? "http://localhost:5291").TrimEnd('/') + "/v1/chat/completions",
-    EnvironmentVariableTarget.User);
+    Environment.SetEnvironmentVariable("AGENTBRIDGE_URL",
+        (builder.Configuration["Urls"] ?? "http://localhost:5291").TrimEnd('/') + "/v1/chat/completions",
+        EnvironmentVariableTarget.User);
 #else
-Environment.SetEnvironmentVariable("AGENTBRIDGE_URL", null, EnvironmentVariableTarget.User);
+    Environment.SetEnvironmentVariable("AGENTBRIDGE_URL", null, EnvironmentVariableTarget.User);
 #endif
+}
+catch (Exception ex) when (ex is System.Security.SecurityException || ex is System.UnauthorizedAccessException || ex is System.IO.IOException)
+{
+    // User-level registry access may be denied (restricted environment, managed machines).
+    // The chat endpoint is then reachable via the default URL; the env var is best-effort.
+}
 
 // The TUI (Tui.cs) is built on Terminal.Gui v2 — before changing anything about
 // it, read docs-dev/TUI-DEVELOPMENT.md (local developer guide, offline reference).
