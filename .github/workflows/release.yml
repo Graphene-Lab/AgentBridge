@@ -751,12 +751,9 @@ jobs:
             artifacts/**/*.msi
             artifacts/**/*.mcpb
           body: |
-            ### Fixes
+            ### Support libraries
 
-            - Add Provider and Edit Provider open correctly in the terminal UI. The text-to-image checkbox now has a label in every supported language.
-            - Subagent results are returned when attachment paths are missing. When a subagent reports paths, the result includes them.
-            - Debug and test builds open the download folder only after a successful PDF run in the default download location.
-            - AgentBridge can start when Windows denies access to the user-level registry entry for the FreeCAD chat URL.
+            - `UISupportGeneric`, `AllToMarkdown`, `MermaidRendering` and `ReverseMarkdown` are republished with their documentation and package metadata. No behaviour change in AgentBridge.
 
             Windows users can close AgentBridge and install the new MSI, or use
             `/update` to upgrade from an earlier application version.
