@@ -1291,6 +1291,15 @@ namespace AgentBridge.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to 'The provider is in error: model {0} returned {1}.'.
+        /// </summary>
+        public static string LlmProviderError {
+            get {
+                return ResourceManager.GetString("LlmProviderError", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 'The provider took too long to respond. Please try again.'.
         /// </summary>
         public static string LlmTimeout {

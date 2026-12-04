@@ -290,6 +290,7 @@ El área de documentos anterior sigue activa — no se ha cambiado nada.</value>
   <data name="LlmAuthError" xml:space="preserve"><value>El proveedor rechazó tu clave de API (autenticación fallida). Comprueba que la clave sea correcta y esté activa para este proveedor.</value></data>
   <data name="LlmModelNotFound" xml:space="preserve"><value>No se encontró el modelo configurado para este proveedor. Comprueba el nombre del modelo en la configuración del proveedor.</value></data>
   <data name="LlmQuotaExceeded" xml:space="preserve"><value>Se alcanzó la cuota o el límite de solicitudes del proveedor. Inténtalo más tarde o revisa tu cuenta.</value></data>
+  <data name="LlmProviderError" xml:space="preserve"><value>El proveedor está en error: el modelo {0} respondió {1}.</value></data>
   <data name="LlmTimeout" xml:space="preserve"><value>El proveedor tardó demasiado en responder. Inténtalo de nuevo.</value></data>
   <data name="LlmNetworkError" xml:space="preserve"><value>No se pudo contactar con el proveedor. Comprueba tu conexión a internet y la dirección del proveedor.</value></data>
   <data name="Done" xml:space="preserve"><value>Hecho</value></data>

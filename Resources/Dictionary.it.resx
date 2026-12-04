@@ -338,6 +338,7 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   <data name="LlmAuthError" xml:space="preserve"><value>Il fornitore ha rifiutato la tua chiave API (autenticazione fallita). Controlla che la chiave sia corretta e attiva per questo fornitore.</value></data>
   <data name="LlmModelNotFound" xml:space="preserve"><value>Il modello configurato per questo fornitore non è stato trovato. Controlla il nome del modello nelle impostazioni del fornitore.</value></data>
   <data name="LlmQuotaExceeded" xml:space="preserve"><value>È stata raggiunta la quota o il limite di richieste del fornitore. Riprova più tardi o verifica il tuo account.</value></data>
+  <data name="LlmProviderError" xml:space="preserve"><value>Il provider è in errore: il modello {0} ha risposto {1}.</value></data>
   <data name="LlmTimeout" xml:space="preserve"><value>Il fornitore ha impiegato troppo tempo a rispondere. Riprova.</value></data>
   <data name="LlmNetworkError" xml:space="preserve"><value>Impossibile raggiungere il fornitore. Controlla la connessione a internet e l'indirizzo del fornitore.</value></data>
   <data name="Done" xml:space="preserve"><value>Fatto</value></data>

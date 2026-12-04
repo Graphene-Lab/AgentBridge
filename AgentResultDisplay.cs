@@ -31,7 +31,7 @@ public static class AgentResultDisplay
     public static string? ResultText(AgentResult result) => result.Code switch
     {
         AgentResultCode.MaxIterationsReached => string.Format(Dictionary.MaxIterationsReached, result.Iterations),
-        AgentResultCode.NoLlmResponse => LlmFailureText(result.FailureReason),
+        AgentResultCode.NoLlmResponse => LlmFailureText(result),
         AgentResultCode.NoMessage => Dictionary.Done,
         _ => null,
     };
@@ -40,14 +40,29 @@ public static class AgentResultDisplay
     /// to a specific, actionable localized message, so a failed provider call (bad key, model
     /// not found, quota, timeout, network) no longer looks like a plain "no response". Falls
     /// back to the generic no-response text for an empty turn or an unknown reason.</summary>
-    public static string LlmFailureText(string? reason) => reason switch
+    public static string LlmFailureText(AgentResult result)
     {
-        "no_key" => Dictionary.LlmNoKey,
-        "http_401" or "http_403" => Dictionary.LlmAuthError,
-        "http_404" => Dictionary.LlmModelNotFound,
-        "http_429" => Dictionary.LlmQuotaExceeded,
-        "timeout" => Dictionary.LlmTimeout,
-        "network" => Dictionary.LlmNetworkError,
-        _ => Dictionary.NoLlmResponse,
-    };
+        var reason = result.FailureReason;
+
+        // A 5xx is the provider being unavailable or overloaded — "this model is currently
+        // experiencing high demand" — and not something this app did: the message names the
+        // model, the status and the provider's own words, so the user can tell whose problem
+        // it is and either retry or switch model instead of reading "no response".
+        if (reason != null && reason.StartsWith("http_5", StringComparison.Ordinal))
+        {
+            var head = string.Format(Dictionary.LlmProviderError, result.FailureModel ?? "?", reason[5..]);
+            return string.IsNullOrWhiteSpace(result.FailureDetail) ? head : $"{head} {result.FailureDetail}";
+        }
+
+        return reason switch
+        {
+            "no_key" => Dictionary.LlmNoKey,
+            "http_401" or "http_403" => Dictionary.LlmAuthError,
+            "http_404" => Dictionary.LlmModelNotFound,
+            "http_429" => Dictionary.LlmQuotaExceeded,
+            "timeout" => Dictionary.LlmTimeout,
+            "network" => Dictionary.LlmNetworkError,
+            _ => Dictionary.NoLlmResponse,
+        };
+    }
 }
