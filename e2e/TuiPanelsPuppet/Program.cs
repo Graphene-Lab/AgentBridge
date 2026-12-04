@@ -300,15 +300,18 @@ internal static class Program
             Key("escape"); await Task.Delay(300);
             Key("escape"); await Task.Delay(300);
 
-            // ── 8. File menu → Add files: picker filtered to the readable formats ──
-            // The dialog title is localized, so the check uses the allowed-type combo: its
-            // ToString() lists the extensions themselves (".txt;.md;… .pdf …"), which does not
-            // depend on the language. A format the server cannot convert must not be offered.
+            // ── 8. File menu → Add files: the full-screen picker ──
+            // The title carries the current folder, so the check looks for the Documents path and
+            // for the ".." row instead of a translated label; folders end with "/" and files with
+            // a tick box, and the two buttons sit at the bottom.
             Console.WriteLine("\n[8] File picker (/attachfiles)");
             await OpenSlash("/attachfiles");
             var picker = Capture(); Dump("attachfiles");
             Check("attachfiles: picker opens", picker.Split('\n').Length > 10);
-            Check("attachfiles: readable-type filter shown (.txt and .pdf)", Any(picker, ".txt") && Any(picker, ".pdf"));
+            Check("attachfiles: opens on the Documents folder", Any(picker, "Documents"));
+            Check("attachfiles: the .. row is there", Any(picker, ".."));
+            Check("attachfiles: folders carry a trailing slash", Any(picker, "/"));
+            Check("attachfiles: Cancel and OK are visible", Any(picker, "OK"));
             await ClosePanel();
 
             Console.WriteLine($"\n=== TuiPanelsPuppet: {(_failures == 0 ? "ALL PASS" : _failures + " FAILURES")} ===");

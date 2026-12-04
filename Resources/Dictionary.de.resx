@@ -355,4 +355,7 @@ Der vorherige Dokumentbereich ist weiterhin aktiv — es wurde nichts geändert.
   <data name="NoteMemorySaveFailed" xml:space="preserve"><value>Speicher nicht gesichert: {0} — die Sitzungen bleiben offen · Ctrl+C beendet trotzdem</value></data>
   <data name="ShortF12" xml:space="preserve"><value>Fenster ausblenden (Infobereich oder Taskleiste holt es zurück)</value></data>
   <data name="NoteHideUnsupported" xml:space="preserve"><value>Das Fenster lässt sich auf diesem System nicht ausblenden — die App bleibt sichtbar</value></data>
+  <data name="PickHelp" xml:space="preserve"><value>Eingabe auf einem Ordner öffnet ihn, Eingabe auf einer Datei setzt das Häkchen - Tab zu den Schaltflächen - Esc bricht ab</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
 </root>

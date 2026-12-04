@@ -355,4 +355,7 @@ El área de documentos anterior sigue activa — no se ha cambiado nada.</value>
   <data name="NoteMemorySaveFailed" xml:space="preserve"><value>Memoria no guardada: {0} — las sesiones siguen abiertas · pulsa Ctrl+C para salir igualmente</value></data>
   <data name="ShortF12" xml:space="preserve"><value>Oculta la ventana (el icono de la bandeja o la barra de tareas la recupera)</value></data>
   <data name="NoteHideUnsupported" xml:space="preserve"><value>No se puede ocultar la ventana en este sistema — la app sigue visible</value></data>
+  <data name="PickHelp" xml:space="preserve"><value>Intro en una carpeta la abre, Intro en un archivo lo marca - Tab pasa a los botones - Esc cancela</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
 </root>

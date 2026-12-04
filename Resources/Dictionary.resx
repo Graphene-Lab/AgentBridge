@@ -624,4 +624,7 @@ The previous documents area is still active — nothing was changed.</value></da
   <data name="NoteMemorySaveFailed" xml:space="preserve"><value>Memory not saved: {0} — the sessions stay open · press Ctrl+C to exit anyway</value></data>
   <data name="ShortF12" xml:space="preserve"><value>Hide the window (the tray icon or taskbar brings it back)</value></data>
   <data name="NoteHideUnsupported" xml:space="preserve"><value>Cannot hide the window on this system — the app stays visible</value></data>
+  <data name="PickHelp" xml:space="preserve"><value>Enter on a folder opens it, Enter on a file ticks it - Tab moves to the buttons - Esc cancels</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
 </root>

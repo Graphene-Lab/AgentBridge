@@ -326,19 +326,17 @@ internal static class Program
         conpty.Send("\x1b");
         await Task.Delay(400);
 
-        // 5b2) Menu File → Add files: /attachfiles opens the Terminal.Gui FileDialog and its
-        //      type combo lists the readable extensions — ".pdf" and ".txt" are locale-
-        //      independent, so the check does not depend on the translated title. The picker
-        //      must not offer a format the server cannot convert (that is the point of the
-        //      filter), and Esc must leave the chat usable.
+        // 5b2) Menu File → Add files: /attachfiles opens the full-screen picker on the Documents
+        //      folder. The title carries that path and the list starts with "..", so the check
+        //      does not depend on a translated label. Esc must leave the chat usable.
         conpty.Mark();
         conpty.Send("/attachfiles\r");
-        await conpty.WaitForNewTextAsync(".pdf", TimeSpan.FromSeconds(20));
+        await conpty.WaitForNewTextAsync("..", TimeSpan.FromSeconds(20));
         var filePicker = conpty.ScreenSinceMark();
-        if (!(filePicker.Contains(".pdf") && filePicker.Contains(".txt")))
+        if (!(filePicker.Contains("Documents") && filePicker.Contains("..")))
             Console.WriteLine("[diag] file picker screen:\n" + (filePicker.Length > 2500 ? filePicker[^2500..] : filePicker));
-        Check("/attachfiles opens the file picker with the readable-type filter",
-            filePicker.Contains(".pdf") && filePicker.Contains(".txt"));
+        Check("/attachfiles opens the picker on Documents with the .. row",
+            filePicker.Contains("Documents") && filePicker.Contains(".."));
         CheckAlive(conpty, "process alive after /attachfiles picker");
         conpty.Send("\x1b");
         await Task.Delay(700);

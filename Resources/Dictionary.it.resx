@@ -521,4 +521,7 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   <data name="NoteMemorySaveFailed" xml:space="preserve"><value>Memoria non salvata: {0} — le sessioni restano aperte · premi comunque Ctrl+C per uscire</value></data>
   <data name="ShortF12" xml:space="preserve"><value>Nasconde la finestra (l'icona nella tray o la barra delle applicazioni la riporta)</value></data>
   <data name="NoteHideUnsupported" xml:space="preserve"><value>Non è possibile nascondere la finestra su questo sistema — l'app resta visibile</value></data>
+  <data name="PickHelp" xml:space="preserve"><value>Invio su una cartella la apre, Invio su un file mette la spunta - Tab passa ai pulsanti - Esc annulla</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
 </root>

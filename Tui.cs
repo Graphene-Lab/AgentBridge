@@ -4159,29 +4159,162 @@ public static class ConsoleTui
             return tcs.Task;
         }
 
+        /// <summary>One row of the file picker.</summary>
+        private sealed record PickRow(string Label, string FullPath, bool IsDirectory);
+
+        /// <summary>Single-column source behind the picker. It holds a snapshot of the rows: the
+        /// picker rebuilds it on every directory change and on every tick.</summary>
+        private sealed class PickSource : ITableSource
+        {
+            private readonly IReadOnlyList<PickRow> _rows;
+            public PickSource(IReadOnlyList<PickRow> rows) => _rows = rows;
+            public int Rows => _rows.Count;
+            public int Columns => 1;
+            public string[] ColumnNames => new[] { Dictionary.DlgPickFiles };
+            // TableView hands the two indexes in the opposite order from the one the interface
+            // declares (observed: every row rendered the first label). With a single column the
+            // row is always the larger index, so this is order-independent by construction.
+            public object this[int first, int second]
+            {
+                get
+                {
+                    if (_rows.Count == 0) return string.Empty;
+                    var row = Math.Clamp(Math.Max(first, second), 0, _rows.Count - 1);
+                    return _rows[row].Label;
+                }
+            }
+        }
+
+        /// <summary>Where the picker opens: the OS documents folder, falling back to the user
+        /// profile when it is missing (a redirected or stripped-down profile).</summary>
+        private static string DefaultPickDirectory()
+        {
+            var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (!string.IsNullOrEmpty(docs) && Directory.Exists(docs)) return docs;
+            return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+
+        /// <summary>Lists one directory for the picker: ".." first, then the folders, then the
+        /// files the server can actually read — anything else is left out, because offering a
+        /// file that arrives empty on the other side is worse than not offering it. Ticked paths
+        /// come from the caller, so the marks survive a directory change.</summary>
+        private static IReadOnlyList<PickRow> ReadPickRows(string directory, HashSet<string> ticked)
+        {
+            var rows = new List<PickRow>();
+            var parent = Directory.GetParent(directory);
+            if (parent != null) rows.Add(new PickRow("..", parent.FullName, true));
+
+            try
+            {
+                foreach (var d in Directory.GetDirectories(directory)
+                             .OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase))
+                    rows.Add(new PickRow(Path.GetFileName(d) + "/", d, true));
+
+                foreach (var f in Directory.GetFiles(directory)
+                             .Where(x => AttachableExtensions.Contains(Path.GetExtension(x), StringComparer.OrdinalIgnoreCase))
+                             .OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase))
+                {
+                    var name = Path.GetFileName(f);
+                    rows.Add(new PickRow((ticked.Contains(f) ? "[x] " : "[ ] ") + name, f, false));
+                }
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                // A folder we may not read shows as empty instead of closing the picker.
+            }
+            return rows;
+        }
+
+        /// <summary>Menu File → Add files: a full-screen picker over the OS documents folder.
+        /// Folders come first and in their own colour; Enter on a folder opens it, Enter on a
+        /// file ticks or unticks it. Ticked paths live for the whole dialog, so they survive a
+        /// directory change; OK returns them, Cancel returns nothing. Enter is taken by the
+        /// toggle, so the buttons are reached with Tab (or the mouse).</summary>
         private IReadOnlyList<string> RunFilePickerDialog()
         {
-            var dlg = new FileDialog
+            var ticked = new List<string>();
+            var tickedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var current = DefaultPickDirectory();
+            var rows = ReadPickRows(current, tickedSet);
+            var accepted = false;
+
+            var dlg = new Dialog
             {
                 Title = Dictionary.DlgPickFiles,
-                OpenMode = OpenMode.File,
-                AllowsMultipleSelection = true,
-                MustExist = true,
+                Width = Dim.Fill(),
+                Height = Dim.Fill(),
                 SchemeName = "Dark",
-                AllowedTypes = new List<IAllowedType>
-                {
-                    new AllowedType(Dictionary.AttachTypeReadable, AttachableExtensions)
-                },
             };
+
+            var table = new TableView
+            {
+                X = 0,
+                Y = 0,
+                Width = Dim.Fill(),
+                Height = Dim.Fill(2),
+                Table = new PickSource(rows),
+                Style = new TableStyle { ShowHeaders = false },
+            };
+
+            // Two schemes rather than a marker glyph: folders read at a glance, and the tick is
+            // ASCII ([x]) because the console font has no guarantee for ✔.
+            var dirScheme = new Scheme(new Terminal.Gui.Drawing.Attribute(Color.BrightCyan, Color.Black));
+            var fileScheme = new Scheme(new Terminal.Gui.Drawing.Attribute(Color.White, Color.Black));
+            table.Style.RowColorGetter = args =>
+                args.RowIndex >= 0 && args.RowIndex < rows.Count && rows[args.RowIndex].IsDirectory
+                    ? dirScheme
+                    : fileScheme;
+
+            // The cursor is tracked here and pushed into the table: TableView exposes its
+            // selection as a nullable TableSelection, so owning the index keeps the code simple
+            // and the visual highlight follows through SetSelection.
+            var cursor = 0;
+
+            // keepRow keeps the cursor on the same line after a tick rebuilds the labels.
+            void Show(int keepRow)
+            {
+                rows = ReadPickRows(current, tickedSet);
+                table.Table = new PickSource(rows);
+                cursor = rows.Count == 0 ? 0 : Math.Clamp(keepRow, 0, rows.Count - 1);
+                if (rows.Count > 0) table.SetSelection(0, cursor, false);
+                dlg.Title = Dictionary.DlgPickFiles + " — " + current;
+                table.SetNeedsDraw();
+            }
+
+            void Activate()
+            {
+                if (cursor < 0 || cursor >= rows.Count) return;
+                var row = rows[cursor];
+                if (row.IsDirectory) { current = row.FullPath; Show(0); return; }
+                if (tickedSet.Add(row.FullPath)) ticked.Add(row.FullPath);
+                else
+                {
+                    tickedSet.Remove(row.FullPath);
+                    ticked.RemoveAll(p => string.Equals(p, row.FullPath, StringComparison.OrdinalIgnoreCase));
+                }
+                Show(cursor);
+            }
+
+            table.KeyDown += (_, key) =>
+            {
+                if (key == Key.Enter) { key.Handled = true; Activate(); }
+                else if (key == Key.CursorUp) { key.Handled = true; Show(Math.Max(0, cursor - 1)); }
+                else if (key == Key.CursorDown) { key.Handled = true; Show(Math.Min(rows.Count - 1, cursor + 1)); }
+            };
+
+            var hint = new Label { X = 0, Y = Pos.AnchorEnd(2), Width = Dim.Fill(), Height = 1, Text = Dictionary.PickHelp };
+            var cancel = new Button { Text = Dictionary.BtnCancel, X = Pos.AnchorEnd(24), Y = Pos.AnchorEnd(1) };
+            var ok = new Button { Text = Dictionary.BtnOk, X = Pos.AnchorEnd(12), Y = Pos.AnchorEnd(1), IsDefault = true };
+            OnButtonClicked(cancel, () => _app.RequestStop(dlg));
+            OnButtonClicked(ok, () => { accepted = true; _app.RequestStop(dlg); });
+
+            dlg.Add(table, hint, cancel, ok);
+            dlg.Initialized += (_, _) => table.SetFocus();
+            Show(0);
             _app.Run(dlg);
-            // Only MultiSelected: Path holds the single-selection result and reading both would
-            // attach the same file twice after a multi-selection. Cancelled → nothing.
-            var picked = dlg.Canceled
-                ? new List<string>()
-                : dlg.MultiSelected.ToList();
             dlg.Dispose();
             _inputField?.SetFocus();
-            return picked;
+            return accepted ? ticked : new List<string>();
         }
 
         /// <summary>Uploads one local file to /v1/files and attaches it to the chat. Progress and

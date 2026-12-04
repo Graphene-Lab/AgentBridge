@@ -355,4 +355,7 @@ Powered by Terminal.Gui</value></data>
   <data name="NoteMemorySaveFailed" xml:space="preserve"><value>Память не сохранена: {0} — сессии остаются открытыми · нажмите Ctrl+C, чтобы всё равно выйти</value></data>
   <data name="ShortF12" xml:space="preserve"><value>Скрыть окно (значок в трее или панель задач вернёт его)</value></data>
   <data name="NoteHideUnsupported" xml:space="preserve"><value>На этой системе нельзя скрыть окно — приложение остаётся видимым</value></data>
+  <data name="PickHelp" xml:space="preserve"><value>Enter на папке открывает её, Enter на файле ставит отметку - Tab к кнопкам - Esc отменяет</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
 </root>

@@ -355,4 +355,7 @@ La zone de documents précédente est toujours active — rien n'a été modifi�
   <data name="NoteMemorySaveFailed" xml:space="preserve"><value>Mémoire non enregistrée : {0} — les sessions restent ouvertes · Ctrl+C quitte quand même</value></data>
   <data name="ShortF12" xml:space="preserve"><value>Masque la fenêtre (l'icône de la zone de notification ou la barre des tâches la rouvre)</value></data>
   <data name="NoteHideUnsupported" xml:space="preserve"><value>Impossible de masquer la fenêtre sur ce système — l'application reste visible</value></data>
+  <data name="PickHelp" xml:space="preserve"><value>Entrée sur un dossier l'ouvre, Entrée sur un fichier le coche - Tab passe aux boutons - Échap annule</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
 </root>
