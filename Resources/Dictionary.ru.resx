@@ -306,6 +306,11 @@ Powered by Terminal.Gui</value></data>
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuFiles" xml:space="preserve"><value>_Файлы (/files)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Прикрепить (/attach)</value></data>
+  <data name="MenuAttachFiles" xml:space="preserve"><value>_Добавить файлы…</value></data>
+  <data name="CmdAttachFiles" xml:space="preserve"><value>Выбрать файлы для прикрепления (только читаемые сервером форматы)</value></data>
+  <data name="DlgPickFiles" xml:space="preserve"><value>Добавить файлы в чат</value></data>
+  <data name="AttachTypeReadable" xml:space="preserve"><value>Читаемые файлы</value></data>
+  <data name="NoteUploadUnsupported" xml:space="preserve"><value>{0} загружен, но содержимое не читается, поэтому не прикреплён</value></data>
   <data name="MenuVoice" xml:space="preserve"><value>_Голос (/voice)</value></data>
   <data name="MenuTts" xml:space="preserve"><value>_TTS (/tts)</value></data>
   <data name="DlgToolsTitle" xml:space="preserve"><value>Инструменты агента</value></data>

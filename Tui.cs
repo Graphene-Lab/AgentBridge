@@ -278,6 +278,12 @@ public static class ConsoleTui
                 MenuGroup: "file", MenuTitle: Dictionary.MenuFiles),
             new("attach", "[id]", Dictionary.CmdAttach, (t, a) => t.AttachAsync(a),
                 MenuGroup: "file", MenuTitle: Dictionary.MenuAttach),
+            // Menu File → Add files: the picker (Terminal.Gui FileDialog) lists only the formats
+            // the server can turn into Markdown, so the user cannot choose a file the agent
+            // would silently receive empty. Multi-select; every picked file is uploaded and
+            // attached in one go.
+            new("attachfiles", "", Dictionary.CmdAttachFiles, (t, _) => t.AttachFilesAsync(),
+                MenuGroup: "file", MenuTitle: Dictionary.MenuAttachFiles),
             // Files the agent delivered in a reply are saved under attachments/ next to the
             // executable; /open reveals them (folder by default, a specific file by name).
             new("open", "[name]", Dictionary.CmdOpen, (t, a) => t.OpenAsync(a),
@@ -4074,36 +4080,7 @@ public static class ConsoleTui
             var sub = parts[0].ToLowerInvariant();
             if (sub == "add" && parts.Length == 2)
             {
-                var path = parts[1].Trim('"');
-                if (!File.Exists(path)) { AddNote(string.Format(Dictionary.NoteFileNotFound, path)); return; }
-                AddNote(string.Format(Dictionary.NoteUploading, Path.GetFileName(path)));
-                try
-                {
-                    await using var fs = File.OpenRead(path);
-                    using var form = new MultipartFormDataContent();
-                    form.Add(new StreamContent(fs), "file", Path.GetFileName(path));
-                    form.Add(new StringContent("assistants"), "purpose");
-                    using var resp = await _http.PostAsync("/v1/files", form);
-                    if (!resp.IsSuccessStatusCode)
-                    {
-                        AddNote(string.Format(Dictionary.NoteUploadFailedHttp, (int)resp.StatusCode, await ReadErrorAsync(resp)));
-                        return;
-                    }
-                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-                    var id = GetStr(doc.RootElement, "id") ?? "";
-                    var name = GetStr(doc.RootElement, "filename") ?? Path.GetFileName(path);
-                    lock (_stateLock)
-                    {
-                        _files.RemoveAll(x => x.Id == id);
-                        _files.Add(new FileRef { Id = id, FileName = name, Status = GetStr(doc.RootElement, "status") ?? "", Attached = true });
-                        if (!_attached.Contains(id)) _attached.Add(id);
-                    }
-                    AddNote(string.Format(Dictionary.NoteUploaded, name, id));
-                }
-                catch (Exception ex)
-                {
-                    AddNote(string.Format(Dictionary.NoteUploadFailed, ex.Message));
-                }
+                await UploadAndAttachAsync(parts[1].Trim('"'), s => AddNote(s));
             }
             else if (sub == "rm")
             {
@@ -4145,6 +4122,112 @@ public static class ConsoleTui
             else
             {
                 AddNote(Dictionary.NoteFilesUsage);
+            }
+        }
+
+        /// <summary>Extensions the server can actually convert to Markdown: AllToMarkdown's
+        /// document formats plus the images the OCR can read. One list, because the picker must
+        /// not offer a file that would arrive empty on the other side. The first entries are the
+        /// ones the type combo shows before it truncates, so the common formats come first.</summary>
+        private static readonly string[] AttachableExtensions =
+        {
+            ".txt", ".pdf", ".docx", ".xlsx", ".pptx", ".md", ".csv",
+            ".doc", ".rtf", ".odt",
+            ".xls", ".ods",
+            ".ppt", ".odp",
+            ".eml",
+            ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif",
+        };
+
+        /// <summary>Menu File → Add files: pick one or more files among the readable formats,
+        /// then upload and attach each of them.</summary>
+        private async Task AttachFilesAsync()
+        {
+            var picked = await PickFilesOnUiThreadAsync();
+            foreach (var path in picked)
+                await UploadAndAttachAsync(path, s => AddNote(s));
+        }
+
+        private Task<IReadOnlyList<string>> PickFilesOnUiThreadAsync()
+        {
+            var tcs = new TaskCompletionSource<IReadOnlyList<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Ui(() =>
+            {
+                try { tcs.TrySetResult(RunFilePickerDialog()); }
+                catch (Exception ex) { tcs.TrySetException(ex); }
+            });
+            return tcs.Task;
+        }
+
+        private IReadOnlyList<string> RunFilePickerDialog()
+        {
+            var dlg = new FileDialog
+            {
+                Title = Dictionary.DlgPickFiles,
+                OpenMode = OpenMode.File,
+                AllowsMultipleSelection = true,
+                MustExist = true,
+                SchemeName = "Dark",
+                AllowedTypes = new List<IAllowedType>
+                {
+                    new AllowedType(Dictionary.AttachTypeReadable, AttachableExtensions)
+                },
+            };
+            _app.Run(dlg);
+            // Only MultiSelected: Path holds the single-selection result and reading both would
+            // attach the same file twice after a multi-selection. Cancelled → nothing.
+            var picked = dlg.Canceled
+                ? new List<string>()
+                : dlg.MultiSelected.ToList();
+            dlg.Dispose();
+            _inputField?.SetFocus();
+            return picked;
+        }
+
+        /// <summary>Uploads one local file to /v1/files and attaches it to the chat. Progress and
+        /// failures go through <paramref name="note"/>, so the command line and a panel can each
+        /// report on their own surface. Returns the stored entry, or null on failure.</summary>
+        private async Task<FileRef?> UploadAndAttachAsync(string path, Action<string> note)
+        {
+            if (!File.Exists(path)) { note(string.Format(Dictionary.NoteFileNotFound, path)); return null; }
+            note(string.Format(Dictionary.NoteUploading, Path.GetFileName(path)));
+            try
+            {
+                await using var fs = File.OpenRead(path);
+                using var form = new MultipartFormDataContent();
+                form.Add(new StreamContent(fs), "file", Path.GetFileName(path));
+                form.Add(new StringContent("assistants"), "purpose");
+                using var resp = await _http.PostAsync("/v1/files", form);
+                if (!resp.IsSuccessStatusCode)
+                {
+                    note(string.Format(Dictionary.NoteUploadFailedHttp, (int)resp.StatusCode, await ReadErrorAsync(resp)));
+                    return null;
+                }
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                var id = GetStr(doc.RootElement, "id") ?? "";
+                var name = GetStr(doc.RootElement, "filename") ?? Path.GetFileName(path);
+                var status = GetStr(doc.RootElement, "status") ?? "";
+                // "unsupported" means the bytes never became text (a corrupt or scanned file):
+                // attaching it would only waste context, so it stays in the list, unattached,
+                // and the user is told why instead of wondering where the content went.
+                var attached = status != "unsupported";
+                var entry = new FileRef { Id = id, FileName = name, Status = status, Attached = attached };
+                lock (_stateLock)
+                {
+                    _files.RemoveAll(x => x.Id == id);
+                    _files.Add(entry);
+                    if (attached) { if (!_attached.Contains(id)) _attached.Add(id); }
+                    else _attached.Remove(id);
+                }
+                note(attached
+                    ? string.Format(Dictionary.NoteUploaded, name, id)
+                    : string.Format(Dictionary.NoteUploadUnsupported, name));
+                return entry;
+            }
+            catch (Exception ex)
+            {
+                note(string.Format(Dictionary.NoteUploadFailed, ex.Message));
+                return null;
             }
         }
 

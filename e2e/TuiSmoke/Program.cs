@@ -151,7 +151,8 @@ internal static class Program
         Check("status bar shows server host:port", out0.Contains(baseUrl.Replace("http://", "")));
 
         // If the child did not attach (headless), no point continuing: the retry relaunches.
-        if (!uiRendered) return false;
+        // Dump the screen first — without it a non-rendering UI leaves no evidence at all.
+        if (!uiRendered) { DumpScreen(conpty, "UI DID NOT RENDER"); return false; }
 
         // Locale-independent marker of the provider picker: it lists the providers
         // fetched from /v1/models as "id — name · ctx N". The dialog title (and every
@@ -306,7 +307,7 @@ internal static class Program
         {
             ("help", "\x1b"), ("shortcuts", "\x1b"), ("status", "\x1b"),
             ("features", ""), ("clear", ""), ("new", ""), ("retry", ""), ("health", ""),
-            ("files", "\x1b"), ("attach", "\x1b"), ("tools", "\x1b"), ("telegram", "\x1b"),
+            ("files", "\x1b"), ("attach", "\x1b"), ("attachfiles", "\x1b"), ("tools", "\x1b"), ("telegram", "\x1b"),
             ("model", "\x1b"), ("setup", "\x1b"),
         })
         {
@@ -324,6 +325,24 @@ internal static class Program
         Check("palette still opens after sweep", conpty.Screen.Contains(paletteMarker));
         conpty.Send("\x1b");
         await Task.Delay(400);
+
+        // 5b2) Menu File → Add files: /attachfiles opens the Terminal.Gui FileDialog and its
+        //      type combo lists the readable extensions — ".pdf" and ".txt" are locale-
+        //      independent, so the check does not depend on the translated title. The picker
+        //      must not offer a format the server cannot convert (that is the point of the
+        //      filter), and Esc must leave the chat usable.
+        conpty.Mark();
+        conpty.Send("/attachfiles\r");
+        await conpty.WaitForNewTextAsync(".pdf", TimeSpan.FromSeconds(20));
+        var filePicker = conpty.ScreenSinceMark();
+        if (!(filePicker.Contains(".pdf") && filePicker.Contains(".txt")))
+            Console.WriteLine("[diag] file picker screen:\n" + (filePicker.Length > 2500 ? filePicker[^2500..] : filePicker));
+        Check("/attachfiles opens the file picker with the readable-type filter",
+            filePicker.Contains(".pdf") && filePicker.Contains(".txt"));
+        CheckAlive(conpty, "process alive after /attachfiles picker");
+        conpty.Send("\x1b");
+        await Task.Delay(700);
+        CheckAlive(conpty, "process alive after closing the file picker");
 
         // 5c) USER REQUEST: /tools opens the TOOLS dialog — tool API names are untranslated
         //     (API contract), so they prove the checklist rendered; Esc closes it. The dialog

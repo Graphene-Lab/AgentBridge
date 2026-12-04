@@ -949,6 +949,51 @@ namespace AgentBridge.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to '_Add files…'.
+        /// </summary>
+        public static string MenuAttachFiles {
+            get {
+                return ResourceManager.GetString("MenuAttachFiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 'Pick files to attach (only the formats the server can read)'.
+        /// </summary>
+        public static string CmdAttachFiles {
+            get {
+                return ResourceManager.GetString("CmdAttachFiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 'Add files to the chat'.
+        /// </summary>
+        public static string DlgPickFiles {
+            get {
+                return ResourceManager.GetString("DlgPickFiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 'Documents and images the server can read'.
+        /// </summary>
+        public static string AttachTypeReadable {
+            get {
+                return ResourceManager.GetString("AttachTypeReadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to '{0} was uploaded but its content could not be read, so it is not attached'.
+        /// </summary>
+        public static string NoteUploadUnsupported {
+            get {
+                return ResourceManager.GetString("NoteUploadUnsupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to '_Auto-Update: {0}'.
         /// </summary>
         public static string MenuAutoUpdate {

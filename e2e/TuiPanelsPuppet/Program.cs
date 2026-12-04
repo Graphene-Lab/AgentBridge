@@ -300,6 +300,17 @@ internal static class Program
             Key("escape"); await Task.Delay(300);
             Key("escape"); await Task.Delay(300);
 
+            // ── 8. File menu → Add files: picker filtered to the readable formats ──
+            // The dialog title is localized, so the check uses the allowed-type combo: its
+            // ToString() lists the extensions themselves (".txt;.md;… .pdf …"), which does not
+            // depend on the language. A format the server cannot convert must not be offered.
+            Console.WriteLine("\n[8] File picker (/attachfiles)");
+            await OpenSlash("/attachfiles");
+            var picker = Capture(); Dump("attachfiles");
+            Check("attachfiles: picker opens", picker.Split('\n').Length > 10);
+            Check("attachfiles: readable-type filter shown (.txt and .pdf)", Any(picker, ".txt") && Any(picker, ".pdf"));
+            await ClosePanel();
+
             Console.WriteLine($"\n=== TuiPanelsPuppet: {(_failures == 0 ? "ALL PASS" : _failures + " FAILURES")} ===");
             Console.WriteLine($"captures: {Captures}");
             return _failures == 0 ? 0 : 1;

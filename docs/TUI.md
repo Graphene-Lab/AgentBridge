@@ -87,6 +87,7 @@ that the agent is working.
 | `/status` | Session state + platform capabilities |
 | `/files add <path>` · `/files rm <id>` · `/files` | Upload+attach a file, delete one, list uploads |
 | `/attach [id]` | Toggle a file attachment for the chat (menu when no id) |
+| `/attachfiles` | File → Add files: pick one or more files from the readable formats and attach them |
 | `/shortcuts` · `/keys` | Keyboard shortcuts overlay (also press `?` on an empty input) |
 | `/health` | Ping the server, report latency |
 | `/retry` | Resend the last prompt (also Ctrl+Y) |

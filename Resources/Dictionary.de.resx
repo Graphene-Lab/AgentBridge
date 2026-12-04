@@ -306,6 +306,11 @@ Der vorherige Dokumentbereich ist weiterhin aktiv — es wurde nichts geändert.
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuFiles" xml:space="preserve"><value>_Dateien (/files)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Anhängen (/attach)</value></data>
+  <data name="MenuAttachFiles" xml:space="preserve"><value>_Dateien hinzufügen…</value></data>
+  <data name="CmdAttachFiles" xml:space="preserve"><value>Dateien zum Anhängen wählen (nur vom Server lesbare Formate)</value></data>
+  <data name="DlgPickFiles" xml:space="preserve"><value>Dateien zum Chat hinzufügen</value></data>
+  <data name="AttachTypeReadable" xml:space="preserve"><value>Lesbare Dateien</value></data>
+  <data name="NoteUploadUnsupported" xml:space="preserve"><value>{0} wurde hochgeladen, aber der Inhalt ist nicht lesbar und wird nicht angehängt</value></data>
   <data name="MenuVoice" xml:space="preserve"><value>_Sprache (/voice)</value></data>
   <data name="MenuTts" xml:space="preserve"><value>_TTS (/tts)</value></data>
   <data name="DlgToolsTitle" xml:space="preserve"><value>Agent-Werkzeuge</value></data>

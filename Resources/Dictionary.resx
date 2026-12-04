@@ -431,6 +431,11 @@ The previous documents area is still active — nothing was changed.</value></da
   <data name="MenuSip" xml:space="preserve"><value>_SIP (/sip)</value></data>
   <data name="MenuFiles" xml:space="preserve"><value>_Files (/files)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Attach (/attach)</value></data>
+  <data name="MenuAttachFiles" xml:space="preserve"><value>_Add files…</value></data>
+  <data name="CmdAttachFiles" xml:space="preserve"><value>Pick files to attach (only the formats the server can read)</value></data>
+  <data name="DlgPickFiles" xml:space="preserve"><value>Add files to the chat</value></data>
+  <data name="AttachTypeReadable" xml:space="preserve"><value>Readable files</value></data>
+  <data name="NoteUploadUnsupported" xml:space="preserve"><value>{0} was uploaded but its content could not be read, so it is not attached</value></data>
   <data name="MenuVoice" xml:space="preserve"><value>_Voice (/voice)</value></data>
   <data name="MenuTts" xml:space="preserve"><value>_TTS (/tts)</value></data>
   <data name="MenuTtsEngine" xml:space="preserve"><value>_TTS Engine (/ttsengine)</value></data>
