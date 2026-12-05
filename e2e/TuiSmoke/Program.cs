@@ -326,17 +326,23 @@ internal static class Program
         conpty.Send("\x1b");
         await Task.Delay(400);
 
-        // 5b2) Menu File → Add files: /attachfiles opens the full-screen picker on the Documents
-        //      folder. The title carries that path and the list starts with "..", so the check
-        //      does not depend on a translated label. Esc must leave the chat usable.
+        // 5b2) Menu File → Add attachments: /attachfiles opens the full-screen explorer on the
+        //      Documents folder. The title carries that whole path (a bare "Documents" also
+        //      matches "Documents and Settings" at the drive root) and the list starts with "..",
+        //      so the check does not depend on a translated label. Esc must leave the chat usable.
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (!Directory.Exists(documents)) documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         conpty.Mark();
         conpty.Send("/attachfiles\r");
         await conpty.WaitForNewTextAsync("..", TimeSpan.FromSeconds(20));
         var filePicker = conpty.ScreenSinceMark();
-        if (!(filePicker.Contains("Documents") && filePicker.Contains("..")))
+        // The title may wrap on a narrow console; joining the lines back makes the path match
+        // whole instead of by accident.
+        var pickerFlat = string.Join("", filePicker.Split('\n'));
+        if (!(pickerFlat.Contains(documents) && filePicker.Contains("..")))
             Console.WriteLine("[diag] file picker screen:\n" + (filePicker.Length > 2500 ? filePicker[^2500..] : filePicker));
         Check("/attachfiles opens the picker on Documents with the .. row",
-            filePicker.Contains("Documents") && filePicker.Contains(".."));
+            !string.IsNullOrEmpty(documents) && pickerFlat.Contains(documents) && filePicker.Contains(".."));
         CheckAlive(conpty, "process alive after /attachfiles picker");
         conpty.Send("\x1b");
         await Task.Delay(700);

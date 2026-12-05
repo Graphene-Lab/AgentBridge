@@ -313,10 +313,18 @@ internal static class Program
             var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             if (!Directory.Exists(documents)) documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             Check("attachfiles: picker opens", picker.Split('\n').Length > 10);
-            Check("attachfiles: opens on the Documents folder", Any(picker, documents));
+            Check("attachfiles: opens on the Documents folder",
+                !string.IsNullOrEmpty(documents) && Any(picker, documents));
             Check("attachfiles: the .. row is there", Any(picker, ".."));
             Check("attachfiles: folders carry a trailing slash", Any(picker, "/"));
             Check("attachfiles: Cancel and OK are visible", Any(picker, "OK"));
+
+            // Enter acts on the row the table shows, and the cursor starts on row 0 (".."), so
+            // one Enter has to leave the folder: a title that changed proves both, without
+            // depending on which files or folders this machine has.
+            Key("enter"); await Task.Delay(900);
+            var up = Capture(); Dump("attachfiles-up");
+            Check("attachfiles: Enter on .. goes to the parent", Top(up, 1) != Top(picker, 1));
             await ClosePanel();
 
             Console.WriteLine($"\n=== TuiPanelsPuppet: {(_failures == 0 ? "ALL PASS" : _failures + " FAILURES")} ===");

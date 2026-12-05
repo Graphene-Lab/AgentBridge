@@ -278,10 +278,10 @@ public static class ConsoleTui
                 MenuGroup: "file", MenuTitle: Dictionary.MenuFiles),
             new("attach", "[id]", Dictionary.CmdAttach, (t, a) => t.AttachAsync(a),
                 MenuGroup: "file", MenuTitle: Dictionary.MenuAttach),
-            // Menu File → Add files: the picker (Terminal.Gui FileDialog) lists only the formats
-            // the server can turn into Markdown, so the user cannot choose a file the agent
-            // would silently receive empty. Multi-select; every picked file is uploaded and
-            // attached in one go.
+            // Menu File → Add attachments: the full-screen explorer lists only the formats the
+            // server can turn into Markdown, so the user cannot choose a file the agent would
+            // silently receive empty. Enter ticks a file (or opens a folder); every ticked file
+            // is uploaded and attached in one go.
             new("attachfiles", "", Dictionary.CmdAttachFiles, (t, _) => t.AttachFilesAsync(),
                 MenuGroup: "file", MenuTitle: Dictionary.MenuAttachFiles),
             // Files the agent delivered in a reply are saved under attachments/ next to the
@@ -4140,8 +4140,8 @@ public static class ConsoleTui
             ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif",
         };
 
-        /// <summary>Menu File → Add files: pick one or more files among the readable formats,
-        /// then upload and attach each of them.</summary>
+        /// <summary>Menu File → Add attachments: pick one or more files among the readable
+        /// formats, then upload and attach each of them.</summary>
         private async Task AttachFilesAsync()
         {
             var picked = await PickFilesOnUiThreadAsync();
@@ -4226,10 +4226,10 @@ public static class ConsoleTui
             return rows;
         }
 
-        /// <summary>Menu File → Add files: a full-screen picker over the OS documents folder.
-        /// Folders come first and in their own colour; Enter on a folder opens it, Enter on a
-        /// file ticks or unticks it. Ticked paths live for the whole dialog, so they survive a
-        /// directory change; OK returns them, Cancel returns nothing. Enter is taken by the
+        /// <summary>Menu File → Add attachments: a full-screen explorer over the OS documents
+        /// folder. Folders come first and in their own colour; Enter on a folder opens it, Enter
+        /// on a file ticks or unticks it. Ticked paths live for the whole dialog, so they survive
+        /// a directory change; OK returns them, Cancel returns nothing. Enter is taken by the
         /// toggle, so the buttons are reached with Tab (or the mouse).</summary>
         private IReadOnlyList<string> RunFilePickerDialog()
         {
@@ -4266,41 +4266,44 @@ public static class ConsoleTui
                     ? dirScheme
                     : fileScheme;
 
-            // The cursor is tracked here and pushed into the table: TableView exposes its
-            // selection as a nullable TableSelection, so owning the index keeps the code simple
-            // and the visual highlight follows through SetSelection.
-            var cursor = 0;
+            // The cursor belongs to the table. TableView already moves it with the arrows,
+            // PageUp/PageDown, Home/End and the mouse; a second index kept here disagreed with
+            // the highlight the moment one of those moved it, so Enter acted on a row the user
+            // was not looking at. Reading Value back keeps Enter on the visible row.
+            int SelectedRow() => table.Value?.SelectedCell.Y ?? -1;
 
-            // keepRow keeps the cursor on the same line after a tick rebuilds the labels.
-            void Show(int keepRow)
+            // Reload re-lists the folder — a tick changes a label, a folder change replaces the
+            // rows — and puts the cursor back on keepRow. Moving the cursor does NOT come here:
+            // an arrow key must not hit the disk, which on a network share is a stall.
+            void Reload(int keepRow)
             {
                 rows = ReadPickRows(current, tickedSet);
                 table.Table = new PickSource(rows);
-                cursor = rows.Count == 0 ? 0 : Math.Clamp(keepRow, 0, rows.Count - 1);
-                if (rows.Count > 0) table.SetSelection(0, cursor, false);
+                if (rows.Count > 0) table.SetSelection(0, Math.Clamp(keepRow, 0, rows.Count - 1), false);
                 dlg.Title = Dictionary.DlgPickFiles + " — " + current;
                 table.SetNeedsDraw();
             }
 
             void Activate()
             {
-                if (cursor < 0 || cursor >= rows.Count) return;
-                var row = rows[cursor];
-                if (row.IsDirectory) { current = row.FullPath; Show(0); return; }
+                var index = SelectedRow();
+                if (index < 0 || index >= rows.Count) return;
+                var row = rows[index];
+                if (row.IsDirectory) { current = row.FullPath; Reload(0); return; }
                 if (tickedSet.Add(row.FullPath)) ticked.Add(row.FullPath);
                 else
                 {
                     tickedSet.Remove(row.FullPath);
                     ticked.RemoveAll(p => string.Equals(p, row.FullPath, StringComparison.OrdinalIgnoreCase));
                 }
-                Show(cursor);
+                Reload(index);
             }
 
             table.KeyDown += (_, key) =>
             {
-                if (key == Key.Enter) { key.Handled = true; Activate(); }
-                else if (key == Key.CursorUp) { key.Handled = true; Show(Math.Max(0, cursor - 1)); }
-                else if (key == Key.CursorDown) { key.Handled = true; Show(Math.Min(rows.Count - 1, cursor + 1)); }
+                if (key != Key.Enter) return;
+                key.Handled = true;
+                Activate();
             };
 
             var hint = new Label { X = 0, Y = Pos.AnchorEnd(2), Width = Dim.Fill(), Height = 1, Text = Dictionary.PickHelp };
@@ -4311,7 +4314,7 @@ public static class ConsoleTui
 
             dlg.Add(table, hint, cancel, ok);
             dlg.Initialized += (_, _) => table.SetFocus();
-            Show(0);
+            Reload(0);
             _app.Run(dlg);
             dlg.Dispose();
             _inputField?.SetFocus();
