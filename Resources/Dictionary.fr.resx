@@ -306,9 +306,9 @@ La zone de documents précédente est toujours active — rien n'a été modifi�
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuFiles" xml:space="preserve"><value>_Fichiers (/files)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Joindre (/attach)</value></data>
-  <data name="MenuAttachFiles" xml:space="preserve"><value>_Ajouter des fichiers…</value></data>
-  <data name="CmdAttachFiles" xml:space="preserve"><value>Choisir les fichiers à joindre (uniquement les formats lisibles par le serveur)</value></data>
-  <data name="DlgPickFiles" xml:space="preserve"><value>Ajouter des fichiers au chat</value></data>
+  <data name="MenuAttachFiles" xml:space="preserve"><value>_Ajouter des pièces jointes</value></data>
+  <data name="CmdAttachFiles" xml:space="preserve"><value>Choisir les pièces jointes à ajouter au chat (uniquement les formats lisibles par le serveur)</value></data>
+  <data name="DlgPickFiles" xml:space="preserve"><value>Ajouter des pièces jointes au chat</value></data>
   <data name="AttachTypeReadable" xml:space="preserve"><value>Fichiers lisibles</value></data>
   <data name="NoteUploadUnsupported" xml:space="preserve"><value>{0} a été envoyé mais son contenu est illisible : il n'est pas joint</value></data>
   <data name="MenuVoice" xml:space="preserve"><value>_Voix (/voice)</value></data>

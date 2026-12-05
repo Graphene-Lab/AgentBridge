@@ -636,6 +636,7 @@ public static class ConsoleTui
                 new(Dictionary.MenuFile, new MenuItem[]
                 {
                     CommandMenuItem("files"),
+                    CommandMenuItem("attachfiles"),
                     CommandMenuItem("open"),
                 }),
                 // "General" opens first: it hosts the top-level switches (auto-update, crash

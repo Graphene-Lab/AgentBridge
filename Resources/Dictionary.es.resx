@@ -306,9 +306,9 @@ El área de documentos anterior sigue activa — no se ha cambiado nada.</value>
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuFiles" xml:space="preserve"><value>_Archivos (/files)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Adjuntar (/attach)</value></data>
-  <data name="MenuAttachFiles" xml:space="preserve"><value>_Añadir archivos…</value></data>
-  <data name="CmdAttachFiles" xml:space="preserve"><value>Elige los archivos que adjuntar (solo los formatos que el servidor puede leer)</value></data>
-  <data name="DlgPickFiles" xml:space="preserve"><value>Añadir archivos al chat</value></data>
+  <data name="MenuAttachFiles" xml:space="preserve"><value>_Añadir adjuntos</value></data>
+  <data name="CmdAttachFiles" xml:space="preserve"><value>Elige los adjuntos que añadir al chat (solo los formatos que el servidor puede leer)</value></data>
+  <data name="DlgPickFiles" xml:space="preserve"><value>Añadir adjuntos al chat</value></data>
   <data name="AttachTypeReadable" xml:space="preserve"><value>Archivos legibles</value></data>
   <data name="NoteUploadUnsupported" xml:space="preserve"><value>{0} se subió pero su contenido no se puede leer, así que no se adjunta</value></data>
   <data name="MenuVoice" xml:space="preserve"><value>_Voz (/voice)</value></data>

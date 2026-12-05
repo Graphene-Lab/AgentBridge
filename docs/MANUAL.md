@@ -311,7 +311,7 @@ see [section 6](#6-connect-a-client-to-localhost)):
 | `/features [name] [on\|off]` | **Toggle session feature flags** | e.g. `voice`, `tts` — enable/disable per session |
 | `/files add <path>` · `/files rm <id>` · `/files` | **File upload/management** | upload+attach a file, delete one, list uploads |
 | `/attach [id]` | **Attach a file to the chat** | menu when no id |
-| `/attachfiles` | **Add files… (file picker)** | multi-select, readable formats only |
+| `/attachfiles` | **Add attachments (file explorer)** | multi-select, readable formats only |
 | `/new` · `/reset` | **Start a fresh conversation** | new session |
 | `/clear` | **Reset the session history** | keeps the session |
 | `/status` | **Session state + capabilities** | what is available here and now |

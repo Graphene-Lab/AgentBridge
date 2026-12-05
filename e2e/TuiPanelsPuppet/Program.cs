@@ -131,6 +131,7 @@ internal static class Program
     {
         "LLM e provider", "Email (SMTP + IMAP)", "Generale", "Telefonia SIP",
         "Motore TTS", "File e allegati", "Modifica provider", "Aggiungi provider",
+        "Aggiungi allegati alla chat", "Add attachments to the chat",
         "Active provider", "Email settings", "General settings", "SIP telephony",
         "TTS engine", "Files and attachments", "Edit provider", "Add provider",
     };
@@ -300,15 +301,19 @@ internal static class Program
             Key("escape"); await Task.Delay(300);
             Key("escape"); await Task.Delay(300);
 
-            // ── 8. File menu → Add files: the full-screen picker ──
-            // The title carries the current folder, so the check looks for the Documents path and
-            // for the ".." row instead of a translated label; folders end with "/" and files with
-            // a tick box, and the two buttons sit at the bottom.
+            // ── 8. File menu → Add attachments: the full-screen picker ──
+            // The title carries the current folder, so the check compares the whole Documents
+            // path: a bare "Documents" also matches "Documents and Settings" at the drive root,
+            // which let the check pass while the picker sat on C:\. The ".." row comes from the
+            // parent of that folder, folders end with "/" and files with a tick box, and the two
+            // buttons sit at the bottom.
             Console.WriteLine("\n[8] File picker (/attachfiles)");
             await OpenSlash("/attachfiles");
             var picker = Capture(); Dump("attachfiles");
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (!Directory.Exists(documents)) documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             Check("attachfiles: picker opens", picker.Split('\n').Length > 10);
-            Check("attachfiles: opens on the Documents folder", Any(picker, "Documents"));
+            Check("attachfiles: opens on the Documents folder", Any(picker, documents));
             Check("attachfiles: the .. row is there", Any(picker, ".."));
             Check("attachfiles: folders carry a trailing slash", Any(picker, "/"));
             Check("attachfiles: Cancel and OK are visible", Any(picker, "OK"));
