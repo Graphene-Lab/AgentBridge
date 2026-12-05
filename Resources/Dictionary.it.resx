@@ -68,7 +68,7 @@ Scrivi un messaggio e premi Invio · / apre i comandi · @ file · ? scorciatoie
   <data name="CmdNew" xml:space="preserve"><value>Avvia una nuova sessione (nuova conversazione, nuovo id)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Azzera la cronologia della sessione corrente (mantiene la sessione)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Mostra lo stato della sessione e le capacità della piattaforma</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>Elenca gli allegati: metti o togli la spunta, oppure rimuovili</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Scegli gli allegati da aggiungere alla chat (list | rm &lt;id&gt;)</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Attiva/disattiva un allegato per la chat (menu se non viene dato un id)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Mostra l'overlay delle scorciatoie da tastiera</value></data>
   <data name="CmdSip" xml:space="preserve"><value>Telefonia SIP: status, config [set &lt;key&gt; &lt;value&gt;|reload], call &lt;sip-uri&gt;, answer on|off, hangup</value></data>
@@ -347,7 +347,7 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuSip" xml:space="preserve"><value>_SIP (/sip)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_Allegati (/attachments)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Aggiungi allegati (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Allega (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Aggiungi allegati</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Scegli gli allegati da aggiungere alla chat (solo i formati che il server sa leggere)</value></data>

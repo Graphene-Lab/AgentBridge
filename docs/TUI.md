@@ -85,9 +85,9 @@ that the agent is working.
 | `/new` · `/reset` | Start a new session (fresh conversation) |
 | `/clear` | Reset the current session history (keeps the session) |
 | `/status` | Session state + platform capabilities |
-| `/attachments add <path>` · `/attachments rm <id>` · `/attachments` | Attachments panel: tick/untick one, remove it (add with File → Add attachments) |
+| `/attachments` | File → Add attachments: the full-screen explorer, tick the files to add |
+| `/attachments list` · `/attachments rm <id>` | List the attachments, or remove one |
 | `/attach [id]` | Toggle a file attachment for the chat (menu when no id) |
-| `/attachfiles` | File → Add attachments: the full-screen explorer, tick the files to attach |
 | `/shortcuts` · `/keys` | Keyboard shortcuts overlay (also press `?` on an empty input) |
 | `/health` | Ping the server, report latency |
 | `/retry` | Resend the last prompt (also Ctrl+Y) |

@@ -130,10 +130,10 @@ internal static class Program
     private static readonly string[] DialogMarkers =
     {
         "LLM e provider", "Email (SMTP + IMAP)", "Generale", "Telefonia SIP",
-        "Motore TTS", "Allegati", "Modifica provider", "Aggiungi provider",
+        "Motore TTS", "Modifica provider", "Aggiungi provider",
         "Aggiungi allegati alla chat", "Add attachments to the chat",
         "Active provider", "Email settings", "General settings", "SIP telephony",
-        "TTS engine", "Attachments", "Edit provider", "Add provider",
+        "TTS engine", "Edit provider", "Add provider",
     };
     private static bool DialogOpen(string cap) => DialogMarkers.Any(m => cap.Contains(m));
     private static async Task ClosePanel()
@@ -273,27 +273,22 @@ internal static class Program
             Check("tts: set selected", Any(tts, "Set selected", "selezionato"));
             await ClosePanel();
 
-            // ── 6. Files panel (unified add/toggle/remove) ──
-            Console.WriteLine("\n[6] Attachments panel (/attachments)");
+            // ── 6. Attachments: one command, and no argument means the explorer ──
+            // The panel that listed/ticked/removed the files next to it is gone: /attachments is
+            // the command behind File → Aggiungi allegati, so it must open the explorer. The list
+            // and the removal stay as arguments.
+            Console.WriteLine("\n[6] Attachments (/attachments opens the explorer)");
             await OpenSlash("/attachments");
-            var files = Capture(); Dump("attachments");
-            Check("attachments: Add button", Any(files, "Add", "Aggiungi"));
-            Check("attachments: toggle attach button", Any(files, "Attach", "Allega"));
-            Check("attachments: Remove button", Any(files, "Remove", "Rimuovi"));
+            var att = Capture(); Dump("attachments");
+            Check("attachments: opens the explorer",
+                Any(att, "Aggiungi allegati alla chat", "Add attachments to the chat"));
+            await ClosePanel();
 
-            // Add must open the explorer — the typed path is gone, so this is the way in from
-            // here, and Esc has to come back to the panel rather than closing everything.
-            var addAttach = FindButton("Aggiungi") ?? FindButton("Add");
-            Check("attachments: Add button is clickable", addAttach.HasValue);
-            if (addAttach is { } a)
-            {
-                await MouseClick(a.x, a.y);
-                var explorer = Capture(); Dump("attachments-add");
-                Check("attachments: Add opens the explorer",
-                    Any(explorer, "Aggiungi allegati alla chat", "Add attachments to the chat"));
-                Key("escape"); await Task.Delay(700);
-                Check("attachments: Esc returns to the panel", Any(Capture(), "Allegati", "Attachments"));
-            }
+            // The old name still lands on the same command, so a habit does not break.
+            await OpenSlash("/files");
+            var alias = Capture(); Dump("attachments-alias");
+            Check("attachments: /files alias opens the explorer",
+                Any(alias, "Aggiungi allegati alla chat", "Add attachments to the chat"));
             await ClosePanel();
 
             // ── 7. Menu placement: Voice under Session, NOT under Settings ──

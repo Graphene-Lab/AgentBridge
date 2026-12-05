@@ -122,7 +122,7 @@ Type a message and press Enter · / opens commands · @ files · ? shortcuts · 
   <data name="CmdNew" xml:space="preserve"><value>Start a new session (fresh conversation, new id)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Reset the current session history (keeps the session)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Show session state and platform capabilities</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>List the attachments: tick or untick one, or remove it</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Pick the attachments to add to the chat (list | rm &lt;id&gt;)</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Toggle a file attachment for the chat (menu when no id)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Show the keyboard shortcuts overlay</value></data>
   <data name="CmdSip" xml:space="preserve"><value>SIP telephony: status, config [set &lt;key&gt; &lt;value&gt;|reload], call &lt;sip-uri&gt;, answer on|off, hangup</value></data>
@@ -429,7 +429,7 @@ The previous documents area is still active — nothing was changed.</value></da
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuSip" xml:space="preserve"><value>_SIP (/sip)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_Attachments (/attachments)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Add attachments (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Attach (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Add attachments</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Pick the attachments to add to the chat (only the formats the server can read)</value></data>

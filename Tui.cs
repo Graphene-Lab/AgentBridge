@@ -274,16 +274,14 @@ public static class ConsoleTui
             new("exit", "", Dictionary.CmdExit, (t, _) => t.ExitAsync(), new[] { "/quit" },
                 MenuGroup: "chat", MenuTitle: Dictionary.MenuExit, Shortcut: Key.Q.WithCtrl),
             // File
-            new("attachments", "add <path>|rm <id>|list", Dictionary.CmdFiles, (t, a) => t.AttachmentsAsync(a),
-                new[] { "/files" }, MenuGroup: "file", MenuTitle: Dictionary.MenuFiles),
+            // One command for attachments: no argument opens the explorer (the only way in from
+            // the UI), "list" and "rm" keep the list and the removal reachable, and "add <path>"
+            // stays as the scripted path for harnesses. The explorer was /attachfiles on its own;
+            // it lives here now, and both old names are aliases so nothing typed by habit breaks.
+            new("attachments", "list|rm <id>|add <path>", Dictionary.CmdFiles, (t, a) => t.AttachmentsAsync(a),
+                new[] { "/attachfiles", "/files" }, MenuGroup: "file", MenuTitle: Dictionary.MenuFiles),
             new("attach", "[id]", Dictionary.CmdAttach, (t, a) => t.AttachAsync(a),
                 MenuGroup: "file", MenuTitle: Dictionary.MenuAttach),
-            // Menu File → Add attachments: the full-screen explorer lists only the formats the
-            // server can turn into Markdown, so the user cannot choose a file the agent would
-            // silently receive empty. Enter ticks a file (or opens a folder); every ticked file
-            // is uploaded and attached in one go.
-            new("attachfiles", "", Dictionary.CmdAttachFiles, (t, _) => t.AttachFilesAsync(),
-                MenuGroup: "file", MenuTitle: Dictionary.MenuAttachFiles),
             // Files the agent delivered in a reply are saved under attachments/ next to the
             // executable; /open reveals them (folder by default, a specific file by name).
             new("open", "[name]", Dictionary.CmdOpen, (t, a) => t.OpenAsync(a),
@@ -570,7 +568,8 @@ public static class ConsoleTui
         // ── Layout ──
 
         // Slash commands with no menu voice of their own — see ValidateMenuCoverage.
-        // "attach" is folded into the attachments panel (its toggle lives there).
+        // "attach" is exempt because the @ palette toggles a file's attachment; the command
+        // stays for scripts and for a precise id.
         // "crashreport" and "malfunctionreport" are state switches now owned by the
         // General settings panel (as check boxes), so they keep the slash command only.
         private static readonly HashSet<string> MenuVoiceExempt = new(StringComparer.Ordinal) { "crashreport", "malfunctionreport", "attach" };
@@ -636,7 +635,6 @@ public static class ConsoleTui
                 new(Dictionary.MenuFile, new MenuItem[]
                 {
                     CommandMenuItem("attachments"),
-                    CommandMenuItem("attachfiles"),
                     CommandMenuItem("open"),
                 }),
                 // "General" opens first: it hosts the top-level switches (auto-update, crash
@@ -4055,17 +4053,18 @@ public static class ConsoleTui
 
         private async Task AttachmentsAsync(string args)
         {
-            // No arguments → the attachments panel (menu File → Attachments): the uploaded
-            // files with their attach state, and the toggle-attach / remove actions in one
-            // place. Adding is the explorer's job (File → Add attachments); "add <path>" stays
-            // as the scripted path for harnesses and scripts. "/attachments list" keeps the
-            // plain read-only listing.
+            // No argument → the explorer (menu File → Add attachments): the one way in from the
+            // UI, since the panel that listed, ticked and removed files next to it is gone. The
+            // list and the removal stay reachable as arguments, and "add <path>" as the scripted
+            // path for harnesses and scripts.
             if (string.IsNullOrWhiteSpace(args))
             {
-                await ShowAttachmentsPanelAsync();
+                await AttachFilesAsync();
                 return;
             }
-            if (args == "list")
+            var parts = args.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            var sub = parts[0].ToLowerInvariant();
+            if (sub == "list")
             {
                 await RefreshFilesAsync();
                 List<string> lines;
@@ -4078,8 +4077,6 @@ public static class ConsoleTui
                 await ShowPageUiAsync(Dictionary.PageUploadedFiles, lines);
                 return;
             }
-            var parts = args.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-            var sub = parts[0].ToLowerInvariant();
             if (sub == "add" && parts.Length == 2)
             {
                 await UploadAndAttachAsync(parts[1].Trim('"'), s => AddNote(s));
@@ -4141,20 +4138,11 @@ public static class ConsoleTui
             ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif",
         };
 
-        /// <summary>Menu File → Add attachments: pick one or more files among the readable
-        /// formats, then upload and attach each of them.</summary>
+        /// <summary>Menu File → Add attachments (/attachments): pick one or more files among the
+        /// readable formats, then upload and attach each of them.</summary>
         private async Task AttachFilesAsync()
         {
-            var picked = await PickFilesOnUiThreadAsync();
-            await AttachPickedAsync(picked);
-        }
-
-        /// <summary>Uploads and attaches the paths the picker returned. Separate from the picker
-        /// call so a caller already on the UI thread (the attachments panel) can open the dialog
-        /// directly and hand the result over.</summary>
-        private async Task AttachPickedAsync(IReadOnlyList<string> picked)
-        {
-            foreach (var path in picked)
+            foreach (var path in await PickFilesOnUiThreadAsync())
                 await UploadAndAttachAsync(path, s => AddNote(s));
         }
 
@@ -4375,101 +4363,6 @@ public static class ConsoleTui
                 note(string.Format(Dictionary.NoteUploadFailed, ex.Message));
                 return null;
             }
-        }
-
-        private async Task ShowAttachmentsPanelAsync()
-        {
-            await RefreshFilesAsync();
-            var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            Ui(() => { try { ShowAttachmentsPanel(); tcs.SetResult(); } catch (Exception ex) { tcs.SetException(ex); } });
-            await tcs.Task;
-        }
-
-        // Attachments panel: the uploaded files with their attach state, and the two actions
-        // that used to be split across /files and /attach — toggle whether it is attached to the
-        // next chat message, remove it. Adding is the explorer's job (File → Add attachments);
-        // the button here opens the same explorer instead of asking for a typed path.
-        private void ShowAttachmentsPanel()
-        {
-            Log.LogStep("TUI attachments panel opened", monitor: true);
-            var dlg = new Dialog
-            {
-                Title = Dictionary.FilesPanelTitle,
-                Width = Dim.Percent(72),
-                Height = Dim.Percent(70),
-                SchemeName = "Dark",
-            };
-            var list = new ListView { X = 1, Y = 1, Width = Dim.Fill() - 2, Height = Dim.Fill() - 6 };
-            var msg = new Label { Text = "", X = 1, Y = Pos.Bottom(list) + 1, Width = Dim.Fill() - 2, SchemeName = "Hint" };
-            void RefreshList()
-            {
-                List<FileRef> files;
-                lock (_stateLock) files = _files.ToList();
-                list.Source = new ListWrapper<string>(new ObservableCollection<string>(
-                    files.Select(f => $"{f.FileName} · {f.Status}{(f.Attached ? "  " + Dictionary.AttachMarker : "")}")));
-            }
-            RefreshList();
-            dlg.Add(list, msg);
-
-            List<FileRef> Snapshot() { lock (_stateLock) return _files.ToList(); }
-            bool TrySelected(out int idx)
-            {
-                idx = -1;
-                var sel = list.SelectedItem;
-                if (sel is not { } i || i < 0 || i >= Snapshot().Count) return false;
-                idx = i;
-                return true;
-            }
-
-            // Adding is the explorer's job: the same dialog as File → Add attachments, opened
-            // from inside this modal loop (the pattern the providers panel's Add already uses).
-            // The panel closes first because the uploads report on the chat, not in here.
-            var addBtn = new Button { Text = Dictionary.FilesAdd, X = 1, Y = Pos.Bottom(msg) + 1 };
-            OnButtonClicked(addBtn, () =>
-            {
-                Log.LogStep("TUI attachments panel: Add button", monitor: true);
-                var picked = RunFilePickerDialog();
-                if (picked.Count == 0) { list.SetFocus(); return; }
-                _app.RequestStop(dlg);
-                _ = AttachPickedAsync(picked);
-            });
-            var toggleBtn = new Button { Text = Dictionary.FilesToggleAttach, X = Pos.Right(addBtn) + 1, Y = Pos.Bottom(msg) + 1 };
-            OnButtonClicked(toggleBtn, () =>
-            {
-                if (!TrySelected(out var idx)) { msg.Text = Dictionary.FilesPickOne; return; }
-                ToggleAttach(Snapshot()[idx]);
-                RefreshList();
-                list.SetFocus();
-            });
-            var removeBtn = new Button { Text = Dictionary.FilesRemove, X = Pos.Right(toggleBtn) + 1, Y = Pos.Bottom(msg) + 1 };
-            OnButtonClicked(removeBtn, async () =>
-            {
-                if (!TrySelected(out var idx)) { msg.Text = Dictionary.FilesPickOne; return; }
-                var f = Snapshot()[idx];
-                try
-                {
-                    using var resp = await _http.DeleteAsync($"/v1/files/{Uri.EscapeDataString(f.Id)}");
-                    if (resp.IsSuccessStatusCode)
-                    {
-                        lock (_stateLock) { _files.RemoveAll(x => x.Id == f.Id); _attached.Remove(f.Id); }
-                        msg.Text = string.Format(Dictionary.NoteDeleted, f.FileName);
-                    }
-                    else msg.Text = string.Format(Dictionary.NoteDeleteFailedHttp, (int)resp.StatusCode, await ReadErrorAsync(resp));
-                }
-                catch (Exception ex) { msg.Text = string.Format(Dictionary.NoteDeleteFailed, ex.Message); }
-                RefreshList();
-                list.SetFocus();
-            });
-            dlg.Add(addBtn, toggleBtn, removeBtn);
-
-            var close = new Button { Text = Dictionary.Close };
-            close.Accepted += (_, _) => { Log.LogStep("TUI attachments panel closed"); _app.RequestStop(dlg); };
-            dlg.AddButton(close);
-            dlg.Initialized += (_, _) => list.SetFocus();
-            _app.Run(dlg);
-            Log.LogStep("TUI attachments panel closed", monitor: true);
-            dlg.Dispose();
-            _inputField?.SetFocus();
         }
 
         private async Task AttachAsync(string args)

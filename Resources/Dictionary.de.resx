@@ -65,7 +65,7 @@ Nachricht eingeben und Enter drücken · / Befehle · @ Dateien · ? Tastenkürz
   <data name="CmdNew" xml:space="preserve"><value>Startet eine neue Sitzung (neue Unterhaltung, neue ID)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Setzt den Verlauf der aktuellen Sitzung zurück (Sitzung bleibt erhalten)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Zeigt Sitzungsstatus und Plattformfunktionen</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>Anhänge auflisten: anhängen/ablösen oder entfernen</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Anhänge zum Chat hinzufügen (list | rm &lt;ID&gt;)</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Schaltet einen Dateianhang für den Chat um (Menü, wenn keine ID angegeben)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Zeigt die Tastenkürzel-Überlagerung</value></data>
   <data name="CmdHealth" xml:space="preserve"><value>Pingt den Server und meldet die Latenz</value></data>
@@ -304,7 +304,7 @@ Der vorherige Dokumentbereich ist weiterhin aktiv — es wurde nichts geändert.
   <data name="MenuSettings" xml:space="preserve"><value>_Einstellungen</value></data>
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_Anhänge (/attachments)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Anhänge hinzufügen (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Anhängen (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Anhänge hinzufügen</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Anhänge zum Chat hinzufügen (nur vom Server lesbare Formate)</value></data>
