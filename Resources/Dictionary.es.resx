@@ -65,7 +65,7 @@ Escribe un mensaje y pulsa Intro · / abre los comandos · @ archivos · ? atajo
   <data name="CmdNew" xml:space="preserve"><value>Inicia una nueva sesión (conversación nueva, id nuevo)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Reinicia el historial de la sesión actual (mantiene la sesión)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Muestra el estado de la sesión y las capacidades de la plataforma</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>Sube+adjunta un archivo, elimina uno o lista las subidas</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Lista los adjuntos: adjunta o desadjunta uno, o elimínalo</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Alterna un archivo adjunto para el chat (menú si no se da id)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Muestra la superposición de atajos de teclado</value></data>
   <data name="CmdHealth" xml:space="preserve"><value>Hace ping al servidor e informa de la latencia</value></data>
@@ -146,7 +146,7 @@ Escribe un mensaje y pulsa Intro · / abre los comandos · @ archivos · ? atajo
   <data name="NoteCreateSessionFailed" xml:space="preserve"><value>no se pudo crear la sesión (HTTP {0})</value></data>
   <data name="NoteNewSession" xml:space="preserve"><value>nueva sesión {0}</value></data>
   <data name="NoteHistoryCleared" xml:space="preserve"><value>historial de sesión borrado</value></data>
-  <data name="NoteNoFiles" xml:space="preserve"><value>no hay archivos subidos — usa /files add &lt;ruta&gt;</value></data>
+  <data name="NoteNoFiles" xml:space="preserve"><value>no hay adjuntos — añade uno con Archivo &gt; Añadir adjuntos</value></data>
   <data name="NoteAttached" xml:space="preserve"><value>{0} adjuntado al chat</value></data>
   <data name="NoteAttachedSuffix" xml:space="preserve"><value>  adjuntado</value></data>
   <data name="AttachMarker" xml:space="preserve"><value>[adjuntado]</value></data>
@@ -158,8 +158,8 @@ Escribe un mensaje y pulsa Intro · / abre los comandos · @ archivos · ? atajo
   <data name="NoteDeleted" xml:space="preserve"><value>eliminado {0}</value></data>
   <data name="NoteDeleteFailedHttp" xml:space="preserve"><value>eliminación fallida (HTTP {0}): {1}</value></data>
   <data name="NoteDeleteFailed" xml:space="preserve"><value>eliminación fallida: {0}</value></data>
-  <data name="NoteFilesUsage" xml:space="preserve"><value>uso: /files add &lt;ruta&gt; | /files rm &lt;id&gt; | /files</value></data>
-  <data name="NoteUnknownFile" xml:space="preserve"><value>archivo '{0}' desconocido — /files para la lista</value></data>
+  <data name="NoteFilesUsage" xml:space="preserve"><value>uso: /attachments add &lt;ruta&gt; | /attachments rm &lt;id&gt; | /attachments</value></data>
+  <data name="NoteUnknownFile" xml:space="preserve"><value>adjunto '{0}' desconocido — /attachments para la lista</value></data>
   <data name="NoteFileNotFound" xml:space="preserve"><value>archivo no encontrado: {0}</value></data>
   <data name="NoteNothingToRetry" xml:space="preserve"><value>nada que reenviar todavía</value></data>
   <data name="NoteLastReplyOk" xml:space="preserve"><value>la última respuesta tuvo éxito — reenviando igualmente</value></data>
@@ -172,7 +172,7 @@ Escribe un mensaje y pulsa Intro · / abre los comandos · @ archivos · ? atajo
   <data name="UpdateInProgress" xml:space="preserve"><value>Ya hay una actualización en curso: AgentBridge se cerrará y se volverá a abrir sola al terminar.</value></data>
   <data name="HelpQuickStart" xml:space="preserve"><value>INICIO RÁPIDO</value></data>
   <data name="HelpQuickStart1" xml:space="preserve"><value>  • Escribe un mensaje y pulsa Intro para hablar con los agentes (default/web/search/word/spreadsheet/email/multi).</value></data>
-  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / abre la paleta de comandos (filtra mientras escribes): /model cambia LLM, /files sube documentos, /voice dicta, /tts pronuncia.</value></data>
+  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / abre la paleta de comandos (filtra mientras escribes): /model cambia LLM, /attachments gestiona los adjuntos, /voice dicta, /tts pronuncia.</value></data>
   <data name="HelpQuickStart3" xml:space="preserve"><value>  • @ abre los archivos subidos (adjuntar/desadjuntar) · ? atajos · F1 esta ayuda · F10 el menú superior.</value></data>
   <data name="HelpQuickStart4" xml:space="preserve"><value>  • La barra inferior muestra servidor, proveedor, modelo, sesión y contexto.</value></data>
   <data name="HelpCommands" xml:space="preserve"><value>COMANDOS  (escribe / para abrir la lista en vivo)</value></data>
@@ -304,7 +304,7 @@ El área de documentos anterior sigue activa — no se ha cambiado nada.</value>
   <data name="MenuSettings" xml:space="preserve"><value>_Configuración</value></data>
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_Archivos (/files)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Adjuntos (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Adjuntar (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Añadir adjuntos</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Elige los adjuntos que añadir al chat (solo los formatos que el servidor puede leer)</value></data>

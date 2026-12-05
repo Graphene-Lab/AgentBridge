@@ -65,7 +65,7 @@
   <data name="CmdNew" xml:space="preserve"><value>Начать новую сессию (новый разговор, новый id)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Сбросить историю текущей сессии (сессия сохраняется)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Показать состояние сессии и возможности платформы</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>Загрузить+прикрепить файл, удалить файл или вывести список загрузок</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Список вложений: прикрепить/открепить или удалить</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Переключить вложение файла для чата (меню, если id не указан)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Показать наложение сочетаний клавиш</value></data>
   <data name="CmdHealth" xml:space="preserve"><value>Проверить сервер и сообщить задержку</value></data>
@@ -146,7 +146,7 @@
   <data name="NoteCreateSessionFailed" xml:space="preserve"><value>не удалось создать сессию (HTTP {0})</value></data>
   <data name="NoteNewSession" xml:space="preserve"><value>новая сессия {0}</value></data>
   <data name="NoteHistoryCleared" xml:space="preserve"><value>история сессии очищена</value></data>
-  <data name="NoteNoFiles" xml:space="preserve"><value>нет загруженных файлов — используйте /files add &lt;путь&gt;</value></data>
+  <data name="NoteNoFiles" xml:space="preserve"><value>нет вложений — добавьте через Файл &gt; Добавить вложения</value></data>
   <data name="NoteAttached" xml:space="preserve"><value>{0} прикреплён к чату</value></data>
   <data name="NoteAttachedSuffix" xml:space="preserve"><value>  прикреплён</value></data>
   <data name="AttachMarker" xml:space="preserve"><value>[прикреплён]</value></data>
@@ -158,8 +158,8 @@
   <data name="NoteDeleted" xml:space="preserve"><value>удалено {0}</value></data>
   <data name="NoteDeleteFailedHttp" xml:space="preserve"><value>удаление не удалось (HTTP {0}): {1}</value></data>
   <data name="NoteDeleteFailed" xml:space="preserve"><value>удаление не удалось: {0}</value></data>
-  <data name="NoteFilesUsage" xml:space="preserve"><value>использование: /files add &lt;путь&gt; | /files rm &lt;id&gt; | /files</value></data>
-  <data name="NoteUnknownFile" xml:space="preserve"><value>неизвестный файл '{0}' — /files для списка</value></data>
+  <data name="NoteFilesUsage" xml:space="preserve"><value>использование: /attachments add &lt;путь&gt; | /attachments rm &lt;id&gt; | /attachments</value></data>
+  <data name="NoteUnknownFile" xml:space="preserve"><value>неизвестное вложение '{0}' — /attachments для списка</value></data>
   <data name="NoteFileNotFound" xml:space="preserve"><value>файл не найден: {0}</value></data>
   <data name="NoteNothingToRetry" xml:space="preserve"><value>повторять пока нечего</value></data>
   <data name="NoteLastReplyOk" xml:space="preserve"><value>последний ответ удался — всё равно отправляю снова</value></data>
@@ -172,7 +172,7 @@
   <data name="UpdateInProgress" xml:space="preserve"><value>Обновление уже выполняется — AgentBridge закроется и откроется сам после завершения.</value></data>
   <data name="HelpQuickStart" xml:space="preserve"><value>БЫСТРЫЙ СТАРТ</value></data>
   <data name="HelpQuickStart1" xml:space="preserve"><value>  • Введите сообщение и нажмите Enter, чтобы поговорить с агентами (default/web/search/word/spreadsheet/email/multi).</value></data>
-  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / открывает палитру команд (фильтрует по мере ввода): /model меняет LLM, /files загружает документы, /voice диктует, /tts озвучивает.</value></data>
+  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / открывает палитру команд (фильтрует по мере ввода): /model меняет LLM, /attachments управляет вложениями, /voice диктует, /tts озвучивает.</value></data>
   <data name="HelpQuickStart3" xml:space="preserve"><value>  • @ открывает загруженные файлы (прикрепить/открепить) · ? сочетания · F1 эта справка · F10 верхнее меню.</value></data>
   <data name="HelpQuickStart4" xml:space="preserve"><value>  • Нижняя панель показывает сервер, провайдера, модель, сессию и контекст.</value></data>
   <data name="HelpCommands" xml:space="preserve"><value>КОМАНДЫ  (введите / для списка в реальном времени)</value></data>
@@ -304,7 +304,7 @@ Powered by Terminal.Gui</value></data>
   <data name="MenuSettings" xml:space="preserve"><value>_Настройки</value></data>
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_Файлы (/files)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Вложения (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Прикрепить (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Добавить вложения</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Выбрать вложения для чата (только читаемые сервером форматы)</value></data>

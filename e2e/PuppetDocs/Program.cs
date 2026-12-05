@@ -6,7 +6,7 @@
 //  puppet TCP surface on localhost:5292, injecting exactly the keys/text a
 //  human would type — to create TWO office documents from the OfficeSupportTool
 //  templates (invoice, employment contract). Each chat message carries the
-//  document material as an attached file (/files add), so the agent can fill
+//  document material as an attached file (/attachments add), so the agent can fill
 //  the template; if the material is insufficient, OfficeSupportTool rejects the
 //  request with the deterministic "Document fields:" list and the test reports
 //  it (the run can then be repeated with a richer context file).
@@ -20,7 +20,7 @@
 //       --SkipIndexingOnStartup true --no-update --tui.
 //    4. Wait for the puppet listener (5292) and the TUI session ("ctx 0/").
 //    5. /agent → enable the OfficeSupportTool tool in the checklist (real UI).
-//    6. Per document: /files add <context file> → prompt → Enter → wait for
+//    6. Per document: /attachments add <context file> → prompt → Enter → wait for
 //       "TUI chat finished" in logs/<pid>.txt → verify the .docx (path from
 //       "OfficeSupportTool.CreateDocument: wrote '<path>'" + content check).
 //    7. Print the created .docx paths, write %TEMP%\puppetdocs_results.txt.
@@ -163,7 +163,7 @@ internal static class Program
                     Key("enter");
                     await Task.Delay(1500);
                 }
-                Text($"/files add \"{ctxPath}\"");
+                Text($"/attachments add \"{ctxPath}\"");
                 await Task.Delay(600);
                 Key("enter");
                 if (!await WaitForAsync(async () => await FilesListContainsAsync(doc.CtxFile), TimeSpan.FromSeconds(30)))

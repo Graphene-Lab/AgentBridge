@@ -53,9 +53,10 @@ Nothing is uploaded into a cloud storage: the area is a plain folder on your mac
 
 Some tasks need material that is **not** part of the office archive yet: a file a client has just sent you, a specific practice, a couple of notes, or a document you want the agent to work on *exactly* — right now, for this one request. That material is given to the agent as an **attachment**, together with your message:
 
-- **`/files add <path>`** uploads a file and attaches it to the conversation.
+- **File → Add attachments** (or `/attachfiles`) opens the explorer: tick the files to bring in, and each one is uploaded and attached to the conversation.
+- **`/attachments add <path>`** does the same for a path you already know.
 - Type **`@`** to pick a file you have already uploaded and attach or detach it.
-- **`/files`** lists what is available, **`/files rm <id>`** removes one.
+- **`/attachments`** lists what is available, **`/attachments rm <id>`** removes one.
 
 The attachment is converted into text the assistant can read, and it becomes part of the context of that request, together with the rest of the material the task concerns. If the agent delivers files back to you (a document, a report, a spreadsheet), they are saved for you next to the program, and **`/open`** shows them.
 

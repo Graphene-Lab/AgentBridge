@@ -68,7 +68,7 @@ Scrivi un messaggio e premi Invio · / apre i comandi · @ file · ? scorciatoie
   <data name="CmdNew" xml:space="preserve"><value>Avvia una nuova sessione (nuova conversazione, nuovo id)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Azzera la cronologia della sessione corrente (mantiene la sessione)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Mostra lo stato della sessione e le capacità della piattaforma</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>Carica+allega un file, elimina uno, o elenca i caricamenti</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Elenca gli allegati: metti o togli la spunta, oppure rimuovili</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Attiva/disattiva un allegato per la chat (menu se non viene dato un id)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Mostra l'overlay delle scorciatoie da tastiera</value></data>
   <data name="CmdSip" xml:space="preserve"><value>Telefonia SIP: status, config [set &lt;key&gt; &lt;value&gt;|reload], call &lt;sip-uri&gt;, answer on|off, hangup</value></data>
@@ -150,7 +150,7 @@ Scrivi un messaggio e premi Invio · / apre i comandi · @ file · ? scorciatoie
   <data name="NoteCreateSessionFailed" xml:space="preserve"><value>impossibile creare la sessione (HTTP {0})</value></data>
   <data name="NoteNewSession" xml:space="preserve"><value>nuova sessione {0}</value></data>
   <data name="NoteHistoryCleared" xml:space="preserve"><value>cronologia della sessione azzerata</value></data>
-  <data name="NoteNoFiles" xml:space="preserve"><value>nessun file caricato — usa /files add &lt;percorso&gt;</value></data>
+  <data name="NoteNoFiles" xml:space="preserve"><value>nessun allegato — aggiungine uno con File &gt; Aggiungi allegati</value></data>
   <data name="NoteAttached" xml:space="preserve"><value>allegato {0} alla chat</value></data>
   <data name="NoteAttachedSuffix" xml:space="preserve"><value>  allegato</value></data>
   <data name="AttachMarker" xml:space="preserve"><value>[allegato]</value></data>
@@ -162,8 +162,8 @@ Scrivi un messaggio e premi Invio · / apre i comandi · @ file · ? scorciatoie
   <data name="NoteDeleted" xml:space="preserve"><value>eliminato {0}</value></data>
   <data name="NoteDeleteFailedHttp" xml:space="preserve"><value>eliminazione non riuscita (HTTP {0}): {1}</value></data>
   <data name="NoteDeleteFailed" xml:space="preserve"><value>eliminazione non riuscita: {0}</value></data>
-  <data name="NoteFilesUsage" xml:space="preserve"><value>uso: /files add &lt;percorso&gt; | /files rm &lt;id&gt; | /files</value></data>
-  <data name="NoteUnknownFile" xml:space="preserve"><value>file '{0}' sconosciuto — /files per la lista</value></data>
+  <data name="NoteFilesUsage" xml:space="preserve"><value>uso: /attachments add &lt;percorso&gt; | /attachments rm &lt;id&gt; | /attachments</value></data>
+  <data name="NoteUnknownFile" xml:space="preserve"><value>allegato '{0}' sconosciuto — /attachments per la lista</value></data>
   <data name="NoteFileNotFound" xml:space="preserve"><value>file non trovato: {0}</value></data>
   <data name="NoteNothingToRetry" xml:space="preserve"><value>niente da riprovare ancora</value></data>
   <data name="NoteLastReplyOk" xml:space="preserve"><value>l'ultima risposta è riuscita — reinvio comunque</value></data>
@@ -205,7 +205,7 @@ Scrivi un messaggio e premi Invio · / apre i comandi · @ file · ? scorciatoie
   <data name="UpdateServiceRestart" xml:space="preserve"><value>Aggiornamento {0} installato — il servizio riavvierà AgentBridge.</value></data>
   <data name="HelpQuickStart" xml:space="preserve"><value>AVVIO RAPIDO</value></data>
   <data name="HelpQuickStart1" xml:space="preserve"><value>  • Scrivi un messaggio e premi Invio per parlare con gli agenti (default/web/search/word/spreadsheet/email/multi).</value></data>
-  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / apre la palette dei comandi (filtra mentre scrivi): /model cambia LLM, /files carica documenti, /voice detta, /tts pronuncia.</value></data>
+  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / apre la palette dei comandi (filtra mentre scrivi): /model cambia LLM, /attachments gestisce gli allegati, /voice detta, /tts pronuncia.</value></data>
   <data name="HelpQuickStart3" xml:space="preserve"><value>  • @ apre i file caricati (allega/rimuovi) · ? scorciatoie · F1 questo aiuto · F10 il menu in alto.</value></data>
   <data name="HelpQuickStart4" xml:space="preserve"><value>  • La barra in basso mostra server, provider, modello, sessione e contesto.</value></data>
   <data name="HelpCommands" xml:space="preserve"><value>COMANDI  (digita / per la lista live)</value></data>
@@ -347,7 +347,7 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
   <data name="MenuSip" xml:space="preserve"><value>_SIP (/sip)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_File (/files)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Allegati (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Allega (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Aggiungi allegati</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Scegli gli allegati da aggiungere alla chat (solo i formati che il server sa leggere)</value></data>
@@ -453,7 +453,7 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   <data name="TtsEngineSet" xml:space="preserve"><value>Motore TTS impostato su {0} — salvato in appsettings Tts:Engine.</value></data>
   <data name="TtsEnginePickOne" xml:space="preserve"><value>Seleziona prima un motore.</value></data>
   <!-- Pannello File unificato (file + allegati insieme). -->
-  <data name="FilesPanelTitle" xml:space="preserve"><value>File e allegati</value></data>
+  <data name="FilesPanelTitle" xml:space="preserve"><value>Allegati</value></data>
   <data name="FilesAdd" xml:space="preserve"><value>Aggiungi</value></data>
   <data name="FilesAddPrompt" xml:space="preserve"><value>Percorso del file da caricare</value></data>
   <data name="FilesToggleAttach" xml:space="preserve"><value>Allega / scollega</value></data>

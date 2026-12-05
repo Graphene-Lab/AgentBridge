@@ -65,7 +65,7 @@ Saisissez un message et appuyez sur Entrée · / ouvre les commandes · @ fichie
   <data name="CmdNew" xml:space="preserve"><value>Démarre une nouvelle session (nouvelle conversation, nouvel id)</value></data>
   <data name="CmdClear" xml:space="preserve"><value>Réinitialise l'historique de la session (conserve la session)</value></data>
   <data name="CmdStatus" xml:space="preserve"><value>Affiche l'état de la session et les capacités de la plateforme</value></data>
-  <data name="CmdFiles" xml:space="preserve"><value>Envoie+joint un fichier, en supprime un, ou liste les envois</value></data>
+  <data name="CmdFiles" xml:space="preserve"><value>Liste les pièces jointes : joindre/détacher ou supprimer</value></data>
   <data name="CmdAttach" xml:space="preserve"><value>Active/désactive une pièce jointe pour le chat (menu si aucun id)</value></data>
   <data name="CmdShortcuts" xml:space="preserve"><value>Affiche la superposition des raccourcis clavier</value></data>
   <data name="CmdHealth" xml:space="preserve"><value>Envoie un ping au serveur et rapporte la latence</value></data>
@@ -146,7 +146,7 @@ Saisissez un message et appuyez sur Entrée · / ouvre les commandes · @ fichie
   <data name="NoteCreateSessionFailed" xml:space="preserve"><value>impossible de créer la session (HTTP {0})</value></data>
   <data name="NoteNewSession" xml:space="preserve"><value>nouvelle session {0}</value></data>
   <data name="NoteHistoryCleared" xml:space="preserve"><value>historique de session effacé</value></data>
-  <data name="NoteNoFiles" xml:space="preserve"><value>aucun fichier envoyé — utilisez /files add &lt;chemin&gt;</value></data>
+  <data name="NoteNoFiles" xml:space="preserve"><value>aucune pièce jointe — ajoutez-en une avec Fichier &gt; Ajouter des pièces jointes</value></data>
   <data name="NoteAttached" xml:space="preserve"><value>{0} joint au chat</value></data>
   <data name="NoteAttachedSuffix" xml:space="preserve"><value>  joint</value></data>
   <data name="AttachMarker" xml:space="preserve"><value>[joint]</value></data>
@@ -158,8 +158,8 @@ Saisissez un message et appuyez sur Entrée · / ouvre les commandes · @ fichie
   <data name="NoteDeleted" xml:space="preserve"><value>supprimé {0}</value></data>
   <data name="NoteDeleteFailedHttp" xml:space="preserve"><value>suppression échouée (HTTP {0}) : {1}</value></data>
   <data name="NoteDeleteFailed" xml:space="preserve"><value>suppression échouée : {0}</value></data>
-  <data name="NoteFilesUsage" xml:space="preserve"><value>usage : /files add &lt;chemin&gt; | /files rm &lt;id&gt; | /files</value></data>
-  <data name="NoteUnknownFile" xml:space="preserve"><value>fichier '{0}' inconnu — /files pour la liste</value></data>
+  <data name="NoteFilesUsage" xml:space="preserve"><value>usage : /attachments add &lt;chemin&gt; | /attachments rm &lt;id&gt; | /attachments</value></data>
+  <data name="NoteUnknownFile" xml:space="preserve"><value>pièce jointe '{0}' inconnue — /attachments pour la liste</value></data>
   <data name="NoteFileNotFound" xml:space="preserve"><value>fichier introuvable : {0}</value></data>
   <data name="NoteNothingToRetry" xml:space="preserve"><value>rien à renvoyer pour l'instant</value></data>
   <data name="NoteLastReplyOk" xml:space="preserve"><value>la dernière réponse a réussi — renvoi quand même</value></data>
@@ -172,7 +172,7 @@ Saisissez un message et appuyez sur Entrée · / ouvre les commandes · @ fichie
   <data name="UpdateInProgress" xml:space="preserve"><value>Une mise à jour est déjà en cours : AgentBridge va se fermer puis se rouvrir tout seul à la fin.</value></data>
   <data name="HelpQuickStart" xml:space="preserve"><value>DÉMARRAGE RAPIDE</value></data>
   <data name="HelpQuickStart1" xml:space="preserve"><value>  • Saisissez un message et appuyez sur Entrée pour discuter avec les agents (default/web/search/word/spreadsheet/email/multi).</value></data>
-  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / ouvre la palette de commandes (filtre pendant la saisie) : /model change le LLM, /files envoie des documents, /voice dicte, /tts prononce.</value></data>
+  <data name="HelpQuickStart2" xml:space="preserve"><value>  • / ouvre la palette de commandes (filtre pendant la saisie) : /model change le LLM, /attachments gère les pièces jointes, /voice dicte, /tts prononce.</value></data>
   <data name="HelpQuickStart3" xml:space="preserve"><value>  • @ ouvre les fichiers envoyés (joindre/détacher) · ? raccourcis · F1 cette aide · F10 le menu du haut.</value></data>
   <data name="HelpQuickStart4" xml:space="preserve"><value>  • La barre du bas affiche serveur, fournisseur, modèle, session et contexte.</value></data>
   <data name="HelpCommands" xml:space="preserve"><value>COMMANDES  (tapez / pour ouvrir la liste live)</value></data>
@@ -304,7 +304,7 @@ La zone de documents précédente est toujours active — rien n'a été modifi�
   <data name="MenuSettings" xml:space="preserve"><value>_Paramètres</value></data>
   
   <data name="MenuTelegram" xml:space="preserve"><value>_Telegram (/telegram)</value></data>
-  <data name="MenuFiles" xml:space="preserve"><value>_Fichiers (/files)</value></data>
+  <data name="MenuFiles" xml:space="preserve"><value>_Pièces jointes (/attachments)</value></data>
   <data name="MenuAttach" xml:space="preserve"><value>_Joindre (/attach)</value></data>
   <data name="MenuAttachFiles" xml:space="preserve"><value>_Ajouter des pièces jointes</value></data>
   <data name="CmdAttachFiles" xml:space="preserve"><value>Choisir les pièces jointes à ajouter au chat (uniquement les formats lisibles par le serveur)</value></data>

@@ -309,7 +309,7 @@ see [section 6](#6-connect-a-client-to-localhost)):
 | `/sip status\|call\|answer\|hangup` | **SIP telephony** | phone-gate the agent: status, outgoing call, auto-answer on/off, hangup (see [section 7](#7-sip-telephony)) |
 | `/telegram status\|config [set <key> <value>\|reload]\|login-code <code>\|allow\|disallow <user>` | **Telegram chat** | userbot chat client: status, config, pending-login code, allow-list (see [section 3](#3-configure-the-json-files)) |
 | `/features [name] [on\|off]` | **Toggle session feature flags** | e.g. `voice`, `tts` — enable/disable per session |
-| `/files add <path>` · `/files rm <id>` · `/files` | **File upload/management** | upload+attach a file, delete one, list uploads |
+| `/attachments add <path>` · `/attachments rm <id>` · `/attachments` | **Attachments management** | tick/untick one, remove it; add files with the explorer (`/attachfiles`) |
 | `/attach [id]` | **Attach a file to the chat** | menu when no id |
 | `/attachfiles` | **Add attachments (file explorer)** | multi-select, readable formats only |
 | `/new` · `/reset` | **Start a fresh conversation** | new session |

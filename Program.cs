@@ -169,7 +169,7 @@ if (args.Contains("-h") || args.Contains("--help") || args.Contains("/?"))
 
         Terminal UI (default when the console is interactive):
           Without flags the console opens the Qwen-Code-style terminal UI (chat,
-          slash commands, model/tools/voice/TTS/files/help) while the server keeps
+          slash commands, model/tools/voice/TTS/attachments/help) while the server keeps
           answering API calls in the same process.
           --headless               Server only (no terminal UI) — for scripts/CI.
           --tui                    Force the terminal UI (falls back to server-only

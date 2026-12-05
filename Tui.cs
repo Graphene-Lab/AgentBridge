@@ -274,8 +274,8 @@ public static class ConsoleTui
             new("exit", "", Dictionary.CmdExit, (t, _) => t.ExitAsync(), new[] { "/quit" },
                 MenuGroup: "chat", MenuTitle: Dictionary.MenuExit, Shortcut: Key.Q.WithCtrl),
             // File
-            new("files", "add <path>|rm <id>|list", Dictionary.CmdFiles, (t, a) => t.FilesAsync(a),
-                MenuGroup: "file", MenuTitle: Dictionary.MenuFiles),
+            new("attachments", "add <path>|rm <id>|list", Dictionary.CmdFiles, (t, a) => t.AttachmentsAsync(a),
+                new[] { "/files" }, MenuGroup: "file", MenuTitle: Dictionary.MenuFiles),
             new("attach", "[id]", Dictionary.CmdAttach, (t, a) => t.AttachAsync(a),
                 MenuGroup: "file", MenuTitle: Dictionary.MenuAttach),
             // Menu File → Add attachments: the full-screen explorer lists only the formats the
@@ -570,7 +570,7 @@ public static class ConsoleTui
         // ── Layout ──
 
         // Slash commands with no menu voice of their own — see ValidateMenuCoverage.
-        // "attach" is folded into the unified File panel (its toggle lives there).
+        // "attach" is folded into the attachments panel (its toggle lives there).
         // "crashreport" and "malfunctionreport" are state switches now owned by the
         // General settings panel (as check boxes), so they keep the slash command only.
         private static readonly HashSet<string> MenuVoiceExempt = new(StringComparer.Ordinal) { "crashreport", "malfunctionreport", "attach" };
@@ -635,7 +635,7 @@ public static class ConsoleTui
                 }),
                 new(Dictionary.MenuFile, new MenuItem[]
                 {
-                    CommandMenuItem("files"),
+                    CommandMenuItem("attachments"),
                     CommandMenuItem("attachfiles"),
                     CommandMenuItem("open"),
                 }),
@@ -4053,15 +4053,16 @@ public static class ConsoleTui
             return ShowPageUiAsync(Dictionary.PageAgentStatus, lines);
         }
 
-        private async Task FilesAsync(string args)
+        private async Task AttachmentsAsync(string args)
         {
-            // No arguments → the unified File panel (menu File → File): the uploaded files
-            // with their attach state, and the add / toggle-attach / remove actions in one
-            // place (the old separate "Allega" menu is folded in here). "/files list" keeps
-            // the plain read-only listing.
+            // No arguments → the attachments panel (menu File → Attachments): the uploaded
+            // files with their attach state, and the toggle-attach / remove actions in one
+            // place. Adding is the explorer's job (File → Add attachments); "add <path>" stays
+            // as the scripted path for harnesses and scripts. "/attachments list" keeps the
+            // plain read-only listing.
             if (string.IsNullOrWhiteSpace(args))
             {
-                await ShowFilesPanelAsync();
+                await ShowAttachmentsPanelAsync();
                 return;
             }
             if (args == "list")
@@ -4145,6 +4146,14 @@ public static class ConsoleTui
         private async Task AttachFilesAsync()
         {
             var picked = await PickFilesOnUiThreadAsync();
+            await AttachPickedAsync(picked);
+        }
+
+        /// <summary>Uploads and attaches the paths the picker returned. Separate from the picker
+        /// call so a caller already on the UI thread (the attachments panel) can open the dialog
+        /// directly and hand the result over.</summary>
+        private async Task AttachPickedAsync(IReadOnlyList<string> picked)
+        {
             foreach (var path in picked)
                 await UploadAndAttachAsync(path, s => AddNote(s));
         }
@@ -4368,20 +4377,21 @@ public static class ConsoleTui
             }
         }
 
-        private async Task ShowFilesPanelAsync()
+        private async Task ShowAttachmentsPanelAsync()
         {
             await RefreshFilesAsync();
             var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            Ui(() => { try { ShowFilesPanel(); tcs.SetResult(); } catch (Exception ex) { tcs.SetException(ex); } });
+            Ui(() => { try { ShowAttachmentsPanel(); tcs.SetResult(); } catch (Exception ex) { tcs.SetException(ex); } });
             await tcs.Task;
         }
 
-        // Unified File panel: the uploaded files with their attach state, and the three
-        // actions that used to be split across /files and /attach — add a file, toggle
-        // whether it is attached to the next chat message, and remove it — in one screen.
-        private void ShowFilesPanel()
+        // Attachments panel: the uploaded files with their attach state, and the two actions
+        // that used to be split across /files and /attach — toggle whether it is attached to the
+        // next chat message, remove it. Adding is the explorer's job (File → Add attachments);
+        // the button here opens the same explorer instead of asking for a typed path.
+        private void ShowAttachmentsPanel()
         {
-            Log.LogStep("TUI File panel opened", monitor: true);
+            Log.LogStep("TUI attachments panel opened", monitor: true);
             var dlg = new Dialog
             {
                 Title = Dictionary.FilesPanelTitle,
@@ -4411,35 +4421,17 @@ public static class ConsoleTui
                 return true;
             }
 
+            // Adding is the explorer's job: the same dialog as File → Add attachments, opened
+            // from inside this modal loop (the pattern the providers panel's Add already uses).
+            // The panel closes first because the uploads report on the chat, not in here.
             var addBtn = new Button { Text = Dictionary.FilesAdd, X = 1, Y = Pos.Bottom(msg) + 1 };
-            OnButtonClicked(addBtn, async () =>
+            OnButtonClicked(addBtn, () =>
             {
-                var path = await PromptOnUiThreadAsync(Dictionary.FilesAdd, Dictionary.FilesAddPrompt);
-                if (string.IsNullOrWhiteSpace(path)) { list.SetFocus(); return; }
-                path = path.Trim().Trim('"');
-                if (!File.Exists(path)) { msg.Text = string.Format(Dictionary.NoteFileNotFound, path); list.SetFocus(); return; }
-                try
-                {
-                    await using var fs = File.OpenRead(path);
-                    using var form = new MultipartFormDataContent();
-                    form.Add(new StreamContent(fs), "file", Path.GetFileName(path));
-                    form.Add(new StringContent("assistants"), "purpose");
-                    using var resp = await _http.PostAsync("/v1/files", form);
-                    if (!resp.IsSuccessStatusCode) { msg.Text = string.Format(Dictionary.NoteUploadFailedHttp, (int)resp.StatusCode, await ReadErrorAsync(resp)); list.SetFocus(); return; }
-                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-                    var id = GetStr(doc.RootElement, "id") ?? "";
-                    var name = GetStr(doc.RootElement, "filename") ?? Path.GetFileName(path);
-                    lock (_stateLock)
-                    {
-                        _files.RemoveAll(x => x.Id == id);
-                        _files.Add(new FileRef { Id = id, FileName = name, Status = GetStr(doc.RootElement, "status") ?? "", Attached = true });
-                        if (!_attached.Contains(id)) _attached.Add(id);
-                    }
-                    msg.Text = string.Format(Dictionary.NoteUploaded, name, id);
-                    RefreshList();
-                }
-                catch (Exception ex) { msg.Text = string.Format(Dictionary.NoteUploadFailed, ex.Message); }
-                list.SetFocus();
+                Log.LogStep("TUI attachments panel: Add button", monitor: true);
+                var picked = RunFilePickerDialog();
+                if (picked.Count == 0) { list.SetFocus(); return; }
+                _app.RequestStop(dlg);
+                _ = AttachPickedAsync(picked);
             });
             var toggleBtn = new Button { Text = Dictionary.FilesToggleAttach, X = Pos.Right(addBtn) + 1, Y = Pos.Bottom(msg) + 1 };
             OnButtonClicked(toggleBtn, () =>
@@ -4471,11 +4463,11 @@ public static class ConsoleTui
             dlg.Add(addBtn, toggleBtn, removeBtn);
 
             var close = new Button { Text = Dictionary.Close };
-            close.Accepted += (_, _) => { Log.LogStep("TUI File panel closed"); _app.RequestStop(dlg); };
+            close.Accepted += (_, _) => { Log.LogStep("TUI attachments panel closed"); _app.RequestStop(dlg); };
             dlg.AddButton(close);
             dlg.Initialized += (_, _) => list.SetFocus();
             _app.Run(dlg);
-            Log.LogStep("TUI File panel closed", monitor: true);
+            Log.LogStep("TUI attachments panel closed", monitor: true);
             dlg.Dispose();
             _inputField?.SetFocus();
         }

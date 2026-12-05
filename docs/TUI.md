@@ -40,7 +40,7 @@ project and get a persistent TUI where:
 | Mouse: scroll + click | native cross-platform mouse (Terminal.Gui): **wheel** scrolls the conversation and menus, **click** positions the input cursor or selects a list row, **double-click** runs the selected item |
 | Menus | pickers are drawn inside the TUI layout — **Esc always cancels** (`/model`, `/tools`, `/attach`) with a clean screen, no residue |
 | No voice | `/voice` — dictation from the server microphone (Windows), `/tts` — Kokoro neural TTS speaks the replies and plays the WAV |
-| File completion via `@` | `@` palette of **uploaded** files (server-side `/v1/files`), `/files add <path>` uploads and attaches; attachments ride along as `file_ids` |
+| File completion via `@` | `@` palette of **uploaded** files (server-side `/v1/files`), `/attachments add <path>` uploads and attaches; attachments ride along as `file_ids` |
 | Status shows context | status bar also shows **history tokens / context window** and TTS/mic availability; the **tools** (readable names, e.g. `File, Web, Git`) are listed on the entry-point line at the top of the chat |
 | Status page shows tokens | menu **Agent → Status** reports the token usage the provider reported for the last turn and for the whole session (prompt, completion, cached, provider calls). A provider that reports no usage shows `none` rather than a zero, so a guess is never mistaken for a measurement |
 | `/docs` opens docs site | `/docs` opens **this project's** online README; `/help` lists commands, shortcuts, API endpoints and links |
@@ -85,7 +85,7 @@ that the agent is working.
 | `/new` · `/reset` | Start a new session (fresh conversation) |
 | `/clear` | Reset the current session history (keeps the session) |
 | `/status` | Session state + platform capabilities |
-| `/files add <path>` · `/files rm <id>` · `/files` | Upload+attach a file, delete one, list uploads |
+| `/attachments add <path>` · `/attachments rm <id>` · `/attachments` | Attachments panel: tick/untick one, remove it (add with File → Add attachments) |
 | `/attach [id]` | Toggle a file attachment for the chat (menu when no id) |
 | `/attachfiles` | File → Add attachments: the full-screen explorer, tick the files to attach |
 | `/shortcuts` · `/keys` | Keyboard shortcuts overlay (also press `?` on an empty input) |
