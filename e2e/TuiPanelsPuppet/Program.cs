@@ -55,6 +55,22 @@ internal static class Program
     }
     private static string HitTest(int x, int y) => Puppet($"{{\"type\":\"hit\",\"x\":{x},\"y\":{y}}}");
 
+    // Finds any rendered text in the grid capture and returns the screen coordinates of its
+    // center. Same grid as FindButton ("NNNN <content>", content from column 5) but without the
+    // hit-test: used for table rows, which are not Buttons.
+    private static (int x, int y)? FindText(string needle)
+    {
+        var grid = StripAnsi(Puppet("{\"type\":\"capture\",\"grid\":true}"));
+        var lines = grid.Split('\n');
+        for (int i = 2; i < lines.Length; i++)   // skip the two ruler rows
+        {
+            int idx = lines[i].IndexOf(needle, StringComparison.Ordinal);
+            if (idx < 5) continue;
+            return (idx - 5 + needle.Length / 2, i - 2);
+        }
+        return null;
+    }
+
     // Finds a control by its rendered text in the grid capture and returns the screen
     // coordinates of the text's center. Grid lines are "NNNN <content>": the content
     // starts at column 5 and the row number is the screen y. A hit-test confirms the
@@ -327,6 +343,44 @@ internal static class Program
             Check("attachfiles: the .. row is there", Any(picker, ".."));
             Check("attachfiles: folders carry a trailing slash", Any(picker, "/"));
             Check("attachfiles: Cancel and OK are visible", Any(picker, "OK"));
+
+            // A file row is the one that carries a tick box; clicking it twice (select, then
+            // act) has to tick it. Files sort last and Documents has more folders than rows, so
+            // walk down to them (End is not bound on TableView in this version). Skipped when the
+            // folder has no readable file at all.
+            for (int i = 0; i < 45; i++) { Key("cursordown"); await Task.Delay(30); }
+            await Task.Delay(400);
+            var fileRow = FindText("[ ] ");
+            if (fileRow is { } fr)
+            {
+                await MouseClick(fr.x, fr.y);
+                await MouseClick(fr.x, fr.y);
+                var tickedCap = Capture(); Dump("picker-mouse-tick");
+                Check("picker mouse: clicking a file ticks it", Any(tickedCap, "[x] "));
+            }
+            else Console.WriteLine("  SKIP picker mouse: no file row in this folder");
+            await ClosePanel();
+
+            // Reopen on Documents: the click-on-".." check needs the top of the list, and a fresh
+            // dialog proves the previous one closed cleanly.
+            await OpenSlash("/attachments");
+            var reopened = Capture();
+            Check("picker mouse: reopens on Documents",
+                !string.IsNullOrEmpty(documents) && Any(reopened, documents));
+
+            // Mouse: a click selects, a click on the row already selected acts on it, and the
+            // dialog must stay open — the second click used to bubble up as Accept and close the
+            // window instead of entering the folder.
+            var dotdot = FindText("..");
+            Check("picker mouse: the .. row is clickable", dotdot.HasValue);
+            if (dotdot is { } dd)
+            {
+                await MouseClick(dd.x, dd.y);
+                var afterClick = Capture(); Dump("picker-mouse");
+                Check("picker mouse: a click on .. opens the parent", Top(afterClick, 1) != Top(reopened, 1));
+                Check("picker mouse: the dialog stays open",
+                    Any(afterClick, "Aggiungi allegati alla chat", "Add attachments to the chat"));
+            }
 
             // Enter acts on the row the table shows, and the cursor starts on row 0 (".."), so
             // one Enter has to leave the folder: a title that changed proves both, without

@@ -4276,7 +4276,13 @@ public static class ConsoleTui
             {
                 rows = ReadPickRows(current, tickedSet);
                 table.Table = new PickSource(rows);
-                if (rows.Count > 0) table.SetSelection(0, Math.Clamp(keepRow, 0, rows.Count - 1), false);
+                if (rows.Count > 0)
+                {
+                    table.SetSelection(0, Math.Clamp(keepRow, 0, rows.Count - 1), false);
+                    // A new source resets the scroll position, so a tick on a row far down used
+                    // to jump the list back to the top.
+                    table.EnsureCursorIsVisible();
+                }
                 dlg.Title = Dictionary.DlgPickFiles + " — " + current;
                 table.SetNeedsDraw();
             }
@@ -4300,6 +4306,32 @@ public static class ConsoleTui
             {
                 if (key != Key.Enter) return;
                 key.Handled = true;
+                Activate();
+            };
+
+            // Mouse: a click selects, a click on the row already selected opens the folder or
+            // ticks the file. Without this the second click bubbled up as Accept, and the dialog's
+            // default button (OK) closed the window instead of entering the folder. The debounce
+            // swallows the second half of a double click, which would otherwise act again on the
+            // listing the first half just opened.
+            var lastMouseActivation = DateTime.MinValue;
+            table.MouseEvent += (_, e) =>
+            {
+                if (!e.IsSingleClicked && !e.IsDoubleClicked) return;
+                if (e.Position is not { } pos) return;
+                int? header = null;
+                if (table.ScreenToCell(pos, out header) is not { } cell) return;
+                // Measured on 2.4.17 with a click on the file row 34: the point comes back as
+                // (column, row) — X is the column (always 0 here), Y the row.
+                var row = cell.Y;
+                if (row < 0 || row >= rows.Count) return;
+                e.Handled = true;
+                var act = e.IsDoubleClicked || row == SelectedRow();
+                if (!act) { table.SetSelection(0, row, false); return; }
+                var now = DateTime.UtcNow;
+                if ((now - lastMouseActivation).TotalMilliseconds < 400) return;
+                lastMouseActivation = now;
+                table.SetSelection(0, row, false);
                 Activate();
             };
 

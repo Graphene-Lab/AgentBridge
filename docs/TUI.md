@@ -85,7 +85,7 @@ that the agent is working.
 | `/new` · `/reset` | Start a new session (fresh conversation) |
 | `/clear` | Reset the current session history (keeps the session) |
 | `/status` | Session state + platform capabilities |
-| `/attachments` | File → Add attachments: the full-screen explorer, tick the files to add |
+| `/attachments` | File → Add attachments: the full-screen explorer, tick the files to add — keyboard or mouse (a click selects, a second click opens a folder or ticks a file) |
 | `/attachments list` · `/attachments rm <id>` | List the attachments, or remove one |
 | `/attach [id]` | Toggle a file attachment for the chat (menu when no id) |
 | `/shortcuts` · `/keys` | Keyboard shortcuts overlay (also press `?` on an empty input) |
