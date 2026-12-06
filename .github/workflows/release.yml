@@ -751,9 +751,18 @@ jobs:
             artifacts/**/*.msi
             artifacts/**/*.mcpb
           body: |
-            ### Support libraries
+            ### What changes in this release
 
-            - `UISupportGeneric`, `AllToMarkdown`, `MermaidRendering` and `ReverseMarkdown` are republished with their documentation and package metadata. No behaviour change in AgentBridge.
+            - **Attachments from a file explorer.** `File -> Add attachments` (`/attachments`) opens
+              a full-screen explorer: folders first, then the files the server can read. Enter, or
+              a click now that the mouse works too, opens a folder or ticks a file; `..` goes back,
+              and the list fills the window from the first render.
+            - **One attachments entry.** The old "Files (/files)" panel is gone: `/attachments`
+              opens the explorer, `/attachments list` shows what is attached and
+              `/attachments rm <id>` removes one. `/files` and `/attachfiles` still work as aliases.
+            - **A failed call says why.** When the provider returns an error, the chat shows the
+              model, the HTTP status and the provider's own message instead of the generic
+              "no response".
 
             Windows users can close AgentBridge and install the new MSI, or use
             `/update` to upgrade from an earlier application version.
