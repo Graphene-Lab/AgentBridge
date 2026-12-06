@@ -4161,14 +4161,23 @@ public static class ConsoleTui
         private sealed record PickRow(string Label, string FullPath, bool IsDirectory);
 
         /// <summary>Single-column source behind the picker. It holds a snapshot of the rows: the
-        /// picker rebuilds it on every directory change and on every tick.</summary>
+        /// picker rebuilds it on every directory change and on every tick. The column name is
+        /// padded to the width the picker wants: TableView sizes the column from the header and
+        /// the visible cells, and the header is hidden, so its length is the only lever that
+        /// holds the width still.</summary>
         private sealed class PickSource : ITableSource
         {
             private readonly IReadOnlyList<PickRow> _rows;
-            public PickSource(IReadOnlyList<PickRow> rows) => _rows = rows;
+            private readonly string _columnName;
+            public PickSource(IReadOnlyList<PickRow> rows, int columnWidth = 0)
+            {
+                _rows = rows;
+                var name = Dictionary.DlgPickFiles;
+                _columnName = columnWidth > name.Length ? name.PadRight(columnWidth) : name;
+            }
             public int Rows => _rows.Count;
             public int Columns => 1;
-            public string[] ColumnNames => new[] { Dictionary.DlgPickFiles };
+            public string[] ColumnNames => new[] { _columnName };
             // TableView hands the two indexes in the opposite order from the one the interface
             // declares (observed: every row rendered the first label). With a single column the
             // row is always the larger index, so this is order-independent by construction.
@@ -4267,11 +4276,32 @@ public static class ConsoleTui
             // and grew as longer names scrolled in. MinWidth pins it to the viewport, and
             // MaxCellWidth (which caps MinWidth, default 100) follows so a wide console still
             // fills; ViewportChanged covers the first layout and a window resize.
+            // TableView derives the column width from the header text and the visible cells; a
+            // ColumnStyle MinWidth is not honoured once the cells are laid out (measured on
+            // 2.4.17: MinWidth 117 with MaxWidth/MaxCellWidth raised to 117 still rendered 27,
+            // the header length). The header is hidden, so padding it to the viewport is the
+            // input the vendor does respect — it makes the column full width from the first
+            // render instead of growing as longer names scroll in. The rows are reused, no disk.
+            var fittedWidth = 0;
+            var fitting = false;
             void FitColumn()
             {
-                var width = Math.Max(1, table.Viewport.Width);
-                if (table.MaxCellWidth < width) table.MaxCellWidth = width;
-                table.Style.GetOrCreateColumnStyle(0).MinWidth = width;
+                if (fitting) return;
+                var width = table.Viewport.Width;
+                if (width <= 0 || width == fittedWidth) return;
+                fitting = true;
+                try
+                {
+                    fittedWidth = width;
+                    var keep = SelectedRow();
+                    table.Table = new PickSource(rows, width);
+                    if (rows.Count > 0)
+                    {
+                        table.SetSelection(0, Math.Clamp(keep, 0, rows.Count - 1), false);
+                        table.EnsureCursorIsVisible();
+                    }
+                }
+                finally { fitting = false; }
             }
             table.ViewportChanged += (_, _) => FitColumn();
 
@@ -4287,7 +4317,7 @@ public static class ConsoleTui
             void Reload(int keepRow)
             {
                 rows = ReadPickRows(current, tickedSet);
-                table.Table = new PickSource(rows);
+                table.Table = new PickSource(rows, table.Viewport.Width);
                 if (rows.Count > 0)
                 {
                     table.SetSelection(0, Math.Clamp(keepRow, 0, rows.Count - 1), false);

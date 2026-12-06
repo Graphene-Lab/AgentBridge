@@ -344,6 +344,16 @@ internal static class Program
             Check("attachfiles: folders carry a trailing slash", Any(picker, "/"));
             Check("attachfiles: Cancel and OK are visible", Any(picker, "OK"));
 
+            // The column has to be full width on open, not grow as longer names scroll in: the
+            // second "│" of a row line is the column separator, and it must sit past the middle
+            // (it sat at 29 of 120 when TableView was sizing the column on the visible cells).
+            var dotRow = picker.Split('\n').FirstOrDefault(l => l.Contains("│.."));
+            var seps = dotRow is null
+                ? Array.Empty<int>()
+                : dotRow.Select((c, i) => (c, i)).Where(t => t.c == '│').Select(t => t.i).ToArray();
+            Check("attachfiles: the column is full width on open",
+                dotRow is not null && seps.Length >= 3 && seps[1] > dotRow.Length / 2);
+
             // A file row is the one that carries a tick box; clicking it twice (select, then
             // act) has to tick it. Files sort last and Documents has more folders than rows, so
             // walk down to them (End is not bound on TableView in this version). Skipped when the
