@@ -4263,6 +4263,18 @@ public static class ConsoleTui
                     ? dirScheme
                     : fileScheme;
 
+            // TableView sizes the column to the widest *visible* cell, so the list opened narrow
+            // and grew as longer names scrolled in. MinWidth pins it to the viewport, and
+            // MaxCellWidth (which caps MinWidth, default 100) follows so a wide console still
+            // fills; ViewportChanged covers the first layout and a window resize.
+            void FitColumn()
+            {
+                var width = Math.Max(1, table.Viewport.Width);
+                if (table.MaxCellWidth < width) table.MaxCellWidth = width;
+                table.Style.GetOrCreateColumnStyle(0).MinWidth = width;
+            }
+            table.ViewportChanged += (_, _) => FitColumn();
+
             // The cursor belongs to the table. TableView already moves it with the arrows,
             // PageUp/PageDown, Home/End and the mouse; a second index kept here disagreed with
             // the highlight the moment one of those moved it, so Enter acted on a row the user
