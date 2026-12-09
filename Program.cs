@@ -457,6 +457,9 @@ Setup.Load();
 // toolset.json, and simply not offered to the scheduled chat.
 AIOrchestrator.API.TaskSchedulerTool.SchedulerAgentToolNames = ResolveSchedulerTools();
 AIOrchestrator.API.TaskSchedulerTool.SchedulerProvider = startupProvider;
+// Arm the persisted schedules now: a task saved in /.taskscheduler must fire after a reboot
+// even if nobody touches the scheduler tool in this run (the store used to be read lazily).
+AIOrchestrator.API.TaskSchedulerTool.ArmPersistedTasks();
 
 static string[] ResolveSchedulerTools()
 {
