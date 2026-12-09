@@ -174,6 +174,9 @@ if (args.Contains("-h") || args.Contains("--help") || args.Contains("/?"))
           --headless               Server only (no terminal UI) — for scripts/CI.
           --tui                    Force the terminal UI (falls back to server-only
                                    when the console is not interactive).
+          --background             Start invisible and stay in the background: the tray
+                                   icon (Windows, Linux) or the Dock (macOS) brings the
+                                   app back. Used by the automatic start at logon.
 
         Endpoints: /v1/chat/completions, /v1/files[/{id}[/content]], /v1/models[/{id}],
                    /v1/audio/speech, /v1/audio/voices, /v1/voice/listen, /v1/control, /mcp, /health
@@ -226,7 +229,7 @@ ProviderConfigs.EnsureDefaultFile();
 // same values as environment variables worked. The switches themselves are read from args
 // directly (see the flag checks below), so for the configuration they only need neutralizing:
 // an explicit "=true" keeps the pairing exact. Regression test: e2e/CliFlags.
-string[] bareSwitches = { "--headless", "--no-gui", "--tui", "--no-update", "--enable-log" };
+string[] bareSwitches = { "--headless", "--no-gui", "--tui", "--no-update", "--enable-log", "--background", "--hidden" };
 var configArgs = args
     .Select(a => bareSwitches.Contains(a, StringComparer.OrdinalIgnoreCase) ? a + "=true" : a)
     .ToArray();
@@ -259,6 +262,11 @@ if (Directory.Exists(AppConfig.PersistentDir))
         ReloadOnChange = false
     });
 }
+
+// Tool file events: every tool reports what it created, modified or deleted on
+// AIOrchestrator.FileEvents; the handlers in appsettings "FileEvents" launch an external
+// app or script for the events they match (see ToolEventHost.cs and docs/events.md).
+ToolEventHost.Start(builder.Configuration);
 
 // ── Port separation — DEBUG and RELEASE are designed to coexist on one machine ──
 // The installed release keeps the documented default ports (Urls http://localhost:5290,
@@ -307,6 +315,11 @@ catch (Exception ex) when (ex is System.Security.SecurityException || ex is Syst
 // UI is skipped automatically, so existing launchers keep working unchanged.
 var forceTui = args.Contains("--tui");
 var forceHeadless = args.Contains("--headless") || args.Contains("--no-gui");
+// --background: start invisible and stay in the background — the tray icon (Windows, Linux)
+// or the Dock (macOS) brings the app back. This is the mode the automatic start at logon
+// uses, so a reboot never leaves a console window in the way (docs/background.md).
+var startHidden = args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase)
+                             || a.Equals("--hidden", StringComparison.OrdinalIgnoreCase));
 var interactive = !Console.IsInputRedirected && !Console.IsOutputRedirected && !Console.IsErrorRedirected;
 var useTui = forceTui || (!forceHeadless && interactive);
 
@@ -1786,7 +1799,14 @@ _ = WebClientUpdater.Startup;
 // ─────────────────────────────────────────────────────────────────────
 #if !DEBUG
 if (!SystemExtra.Util.IsService())
-    SystemExtra.Util.SetAutoStart(true);
+{
+    // The automatic start is invisible: --background leaves the tray icon (Windows, Linux)
+    // or the Dock (macOS) as the way in, so a reboot never puts a console window in the way.
+    // Linux uses the desktop session's autostart folder instead of the systemd system
+    // service, because only a session can show a tray icon (DesktopAutoStart.cs).
+    if (OperatingSystem.IsLinux()) DesktopAutoStart.Set(true, "--background");
+    else SystemExtra.Util.SetAutoStart(true, arguments: "--background");
+}
 #endif
 
 // ─────────────────────────────────────────────────────────────────────
@@ -1890,11 +1910,11 @@ if (useTui)
             }
         });
 
-        await ConsoleTui.RunAsync(tuiUrl, hostError);
+        await ConsoleTui.RunAsync(tuiUrl, hostError, startHidden);
         puppetCts.Cancel();
         try { await puppetTask; } catch { }
 #else
-        await ConsoleTui.RunAsync(tuiUrl, hostError);
+        await ConsoleTui.RunAsync(tuiUrl, hostError, startHidden);
 #endif
     }
     catch (Exception ex) when (HasMissingUiResource(ex))
@@ -1935,6 +1955,12 @@ if (useTui)
 var headlessUrl = app.Configuration["Urls"] ?? "the configured address";
 try
 {
+    // Background start with no console (the Linux service): there is no window to hide, so
+    // the tray icon is the way in — it opens a terminal running the TUI, which attaches to
+    // this server instead of binding a second one (the address is already in use).
+    using var headlessTray = startHidden && OperatingSystem.IsLinux()
+        ? LinuxTrayIndicator.Start(LinuxTrayIndicator.OpenTerminalTui)
+        : null;
     app.Run();
     return 0;
 }

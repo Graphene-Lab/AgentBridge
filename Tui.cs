@@ -43,8 +43,12 @@ using MalfunctionReporterTool = AIOrchestrator.API.MalfunctionReporterTool;
 public static class ConsoleTui
 {
     /// <summary>Runs the terminal UI against the server at <paramref name="serverUrl"/> until the user exits.</summary>
-    public static Task RunAsync(string serverUrl, string? hostError = null)
-        => new Tui(serverUrl, hostError).RunAsync();
+    /// <param name="serverUrl">Address of the server this UI talks to.</param>
+    /// <param name="hostError">Why the server could not be hosted here, when it could not.</param>
+    /// <param name="startHidden">Start with the window already hidden (--background): the tray
+    /// icon, the Dock or the taskbar brings it back.</param>
+    public static Task RunAsync(string serverUrl, string? hostError = null, bool startHidden = false)
+        => new Tui(serverUrl, hostError, startHidden).RunAsync();
 
     private sealed class Tui : IDisposable
     {
@@ -127,6 +131,8 @@ public static class ConsoleTui
         // anything at startup.
         private IWindowMinimizer? _minimizer;
         private volatile bool _windowHidden;
+        // --background: hide the window once the UI owns the screen (see RunAsync).
+        private readonly bool _startHidden;
 
         private string _provider = "";
         private string _modelName = "";
@@ -400,10 +406,11 @@ public static class ConsoleTui
             ("F12", Dictionary.ShortF12),
         };
 
-        public Tui(string serverUrl, string? hostError)
+        public Tui(string serverUrl, string? hostError, bool startHidden = false)
         {
             _serverUrl = serverUrl;
             _hostError = hostError;
+            _startHidden = startHidden;
             _http.BaseAddress = new Uri(serverUrl);
             _chatHttp.BaseAddress = new Uri(serverUrl);
             _app = Application.Create().Init();
@@ -512,6 +519,15 @@ public static class ConsoleTui
                     try { ShowFirstRunWizard(); }
                     catch (Exception ex) { Log.LogStep($"first-start wizard failed: {ex}"); }
                 }
+                // --background: the automatic start at logon leaves no window in the way. The
+                // hide runs after the first draw (the tray icon must exist before the window
+                // disappears) and after the first-start wizard, which needs the screen.
+                if (_startHidden)
+                    _app.AddTimeout(TimeSpan.FromMilliseconds(500), () =>
+                    {
+                        if (!_windowHidden) ToggleWindowVisibility();
+                        return false;   // one-shot
+                    });
                 RefreshHistory();
                 _ = Task.Run(RefreshServerStateAsync);
                 StartSipPolling();
@@ -5928,7 +5944,13 @@ public static class ConsoleTui
                 MalfunctionReporterTool.SetAttachAnonymizedLog(attachAnonymizedLog.Value == CheckState.Checked);
                 MalfunctionReporterTool.SaveState();
                 AIOrchestrator.Log.IsEnabled = logEnabled.Value == CheckState.Checked;
-                SystemExtra.Util.SetAutoStart(autoStart.Value == CheckState.Checked);
+                // The automatic start is the background start: invisible, with the tray icon
+                // (Windows, Linux) or the Dock (macOS) as the way back. Linux uses the desktop
+                // session's autostart folder — a systemd system service has no tray.
+                if (OperatingSystem.IsLinux())
+                    DesktopAutoStart.Set(autoStart.Value == CheckState.Checked, "--background");
+                else
+                    SystemExtra.Util.SetAutoStart(autoStart.Value == CheckState.Checked, arguments: "--background");
                 AIOrchestrator.Setup.PromptSuggestion = suggestion.Value == CheckState.Checked;
                 AgentTools.SplitEnabled = orchestratorSplit.Value == CheckState.Checked;
                 AIOrchestrator.Setup.Save();

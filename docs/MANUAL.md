@@ -82,6 +82,7 @@ Run the executable. The console opens the **terminal UI** and the server listens
 | Mode | Command | When to use |
 |---|---|---|
 | Terminal UI (default) | `agent` | interactive use — chat, voice, files |
+| Background | `agent --background` | invisible, with a tray icon that brings it back — the mode of the automatic start |
 | Server only | `agent --headless` | scripts, CI, running as a service |
 | Force UI | `agent --tui` | when the console is not detected as interactive |
 

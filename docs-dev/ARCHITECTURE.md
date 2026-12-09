@@ -34,11 +34,39 @@ Standalone client ──HTTP──▶ AgentBridge (this project)
 | Mode | How |
 |---|---|
 | Terminal UI (default) | `agent` / `dotnet run` — the UI opens when the console is interactive |
+| Background | `agent --background` — the UI starts, then hides; the tray icon (Windows, Linux) or the Dock (macOS) restores it |
 | Server only | `agent --headless` (or `--no-gui`) — plain server console for scripts/CI |
 | Force UI | `agent --tui` — falls back to server-only when the console is not interactive |
 
 When the UI starts while another instance already owns the port, it connects to
 that instance instead of failing (useful to attach a UI to a running service).
+
+**Background mode** (`WindowMinimizer.cs`, `LinuxTrayIndicator.cs`, `DesktopAutoStart.cs`) is
+also what the automatic start uses: `SystemExtra.Util.SetAutoStart(true, arguments: "--background")`
+writes the Windows logon task with that argument, and on Linux the desktop session's autostart
+entry replaces the systemd system service — a system service has no display and no session bus,
+so a tray icon could never appear there. Without a console (that entry) the app runs the server
+alone and the tray opens a terminal with `agent --tui`, which attaches to the running server.
+The Linux tray is a StatusNotifierItem driven through `libayatana-appindicator3` + GTK on a
+dedicated thread; every failure (missing library, headless session) is logged and leaves the
+taskbar entry as the way back.
+
+## Tool file events (external apps and scripts)
+
+Every tool reports what it does to a file on `AIOrchestrator.FileEvents` (`FileEvents.cs` in the
+engine): tool name, `FileChangeKind` (Created, Modified, Deleted, Renamed, Moved, Copied), host
+path, agent path, target path, size, timestamp, optional details. The bus is static because the
+plugin tools are loaded into this process and share the engine assembly — one subscription covers
+every tool.
+
+`ToolEventHost.cs` subscribes at startup and launches the handlers from `appsettings.json`
+`FileEvents:Handlers`: a handler filters by tool (the requested feature), by change kinds and by
+file-name pattern, and its `Arguments` template receives the event fields as placeholders
+(`{tool} {action} {path} {agentPath} {name} {targetPath} {size} {time} {details}`). The command is
+started hidden and forgotten (its output goes to the app log) so a handler can never block or
+break the tool that reported. The obligation for tool authors lives in
+`AIOrchestrator/API/AGENT_TOOLS_GUIDE.md` ("File-change events") and in `API/TOOL_CHECKLIST.md`.
+User documentation: [docs/events.md](../docs/events.md).
 
 ## Installers and launchers (tool apps)
 

@@ -40,6 +40,8 @@ A series of short guides written in plain language for anyone who uses AgentBrid
 | [SIP telephony](sip.md) | Phone-gate the agents: config, PIN/allow-list security, NAT/trunk, STT deployment |
 | [SIP entry point](sip-entry/README.md) | Unattended Kamailio + rtpengine entry-point installation |
 | [Auto-update](autoupdate.md) | How the automatic update works and what it never touches |
+| [Events](events.md) | Run your own program or script when a tool creates, changes or deletes a file |
+| [Background mode](background.md) | Run invisible with a tray icon that brings the app back — the mode of the automatic start |
 | [OfficeManager](office-manager.md) | The 16-bit office view of your agents (served at /OfficeManager) |
 | [Crash reporting](crash-reporting.md) | Privacy-safe crash diagnostics to the GitHub repository — what is sent and how to disable it |
 | [Agent reporting](agent-reporting.md) | The agent reports malfunctions and requests features as GitHub issues — no sensitive data, disable anytime |

@@ -515,10 +515,15 @@ internal sealed class MacWindowMinimizer : IWindowMinimizer
 // ───────────────────────────────────────────────────────────────────────
 internal sealed class LinuxWindowMinimizer : IWindowMinimizer
 {
-    public bool RestoredByOs => true;
+    private LinuxTrayIndicator? _tray;
+
+    // The tray icon is the primary way back; the taskbar entry stays as the fallback.
+    public bool RestoredByOs => false;
 
     public string? Hide(Action restoreRequested)
     {
+        _tray ??= LinuxTrayIndicator.Start(restoreRequested);
+
         // "hidden" leaves the window in the taskbar (unmapping would remove the only way back);
         // minimizing is the fallback when wmctrl is absent (X11 only — Wayland has neither).
         if (Shell.Run("wmctrl", "-r", ":ACTIVE:", "-b", "add,hidden")) return null;
@@ -532,8 +537,11 @@ internal sealed class LinuxWindowMinimizer : IWindowMinimizer
         Shell.Run("xdotool", "getactivewindow", "windowmap");
     }
 
-    // Nothing to release: the window manager owns both surfaces.
-    public void Shutdown() { }
+    public void Shutdown()
+    {
+        _tray?.Dispose();
+        _tray = null;
+    }
 }
 
 /// <summary>Runs a desktop helper tool without a shell, suppressing every failure.</summary>
