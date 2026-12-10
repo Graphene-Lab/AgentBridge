@@ -588,6 +588,27 @@ The previous documents area is still active — nothing was changed.</value></da
   <data name="ProviderNoJsonResponseFormat" xml:space="preserve"><value>No JSON response format</value></data>
   <data name="ProviderExtraBody" xml:space="preserve"><value>Extra body (JSON)</value></data>
   <data name="ProviderInvalidExtraBody" xml:space="preserve"><value>Extra body must be a JSON object</value></data>
+  <!-- Public tool store (/store): JSON catalog of the plugin tools that are not preinstalled. -->
+  <data name="CmdToolStore" xml:space="preserve"><value>Browse the public tool store and install a plugin tool (list, install &lt;name&gt;)</value></data>
+  <data name="MenuToolStore" xml:space="preserve"><value>Tool store</value></data>
+  <data name="ToolStoreUsage" xml:space="preserve"><value>Usage: /store | /store install &lt;name&gt;</value></data>
+  <data name="ToolStoreFetching" xml:space="preserve"><value>Reading the public tool store…</value></data>
+  <data name="ToolStoreEmpty" xml:space="preserve"><value>The tool store is empty.</value></data>
+  <data name="ToolStoreColName" xml:space="preserve"><value>NAME</value></data>
+  <data name="ToolStoreColVersion" xml:space="preserve"><value>VERSION</value></data>
+  <data name="ToolStoreColState" xml:space="preserve"><value>STATE</value></data>
+  <data name="ToolStoreColDescription" xml:space="preserve"><value>DESCRIPTION</value></data>
+  <data name="ToolStoreStateInstalled" xml:space="preserve"><value>installed</value></data>
+  <data name="ToolStoreStateUpdate" xml:space="preserve"><value>update</value></data>
+  <data name="ToolStoreStateNew" xml:space="preserve"><value>available</value></data>
+  <data name="ToolStoreStateManual" xml:space="preserve"><value>manual</value></data>
+  <data name="ToolStoreHint" xml:space="preserve"><value>Install with /store install &lt;name&gt;, then enable the tool with /tools.</value></data>
+  <data name="ToolStoreNotFound" xml:space="preserve"><value>No tool named '{0}' in the store.</value></data>
+  <data name="ToolStoreManual" xml:space="preserve"><value>{0} has no release zip: install it from {1}</value></data>
+  <data name="ToolStoreMinHost" xml:space="preserve"><value>{0} requires AgentBridge {1} or newer.</value></data>
+  <data name="ToolStoreInstalling" xml:space="preserve"><value>Installing {0} {1}…</value></data>
+  <data name="ToolStoreInstallOk" xml:space="preserve"><value>{0} {1} installed into Tools/ — enable it with /tools; the host loads it within 30 seconds.</value></data>
+  <data name="ToolStoreBusy" xml:space="preserve"><value>An agent is running: retry the install when it finishes.</value></data>
   <!-- Deterministic /taskscheduler console (table + subcommands). -->
   <data name="CmdTaskscheduler" xml:space="preserve"><value>Show and manage the scheduled tasks (deterministic: suspend, reactivate, remove, delete, update, changeplanning)</value></data>
   <data name="MenuTaskscheduler" xml:space="preserve"><value>Scheduled tasks</value></data>

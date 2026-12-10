@@ -305,6 +305,11 @@ public static class ConsoleTui
                 MenuGroup: "settings", MenuTitle: Dictionary.MenuGeneralSettings),
             new("tools", "[name]", Dictionary.CmdAgent, (t, a) => t.SwitchAgentAsync(a), new[] { "/agent" },
                 MenuGroup: "settings", MenuTitle: Dictionary.MenuTools),
+            // Public tool store: catalog of the plugin tools that are NOT preinstalled (the
+            // niche ones, e.g. LegalAssistantTool). "install <name>" downloads the release zip
+            // into Tools/<Tool>/ — the host hot-adds it within 30 s, no restart needed.
+            new("store", "list|install <name>", Dictionary.CmdToolStore, (t, a) => t.ToolStoreAsync(a), new[] { "/plugins", "/toolstore" },
+                MenuGroup: "settings", MenuTitle: Dictionary.MenuToolStore),
             // Deterministic scheduler console: never reaches the agent. Lists the tasks and
             // lets the user suspend/reactivate/remove/delete/update/replan them in place.
             new("taskscheduler", "list|suspend <id|name>|reactivate <id|name>|remove <id|name>|delete <id|name>|update <id|name> <instruction>|changeplanning <id|name> [time=HH:mm] [days=Mon,Tue] [interval=hours] [repeat=true|false] [start=yyyy-MM-dd] [end=yyyy-MM-dd] [dayofmonth=N] [dayofyear=N]",
@@ -661,6 +666,7 @@ public static class ConsoleTui
                     CommandMenuItem("providers"),
                     CommandMenuItem("email"),
                     CommandMenuItem("tools"),
+                    CommandMenuItem("store"),
                     CommandMenuItem("taskscheduler"),
                     CommandMenuItem("ttsengine"),
                     CommandMenuItem("sip"),
@@ -3448,6 +3454,90 @@ public static class ConsoleTui
 
             dlg.Dispose();
             _inputField?.SetFocus();
+        }
+
+        // ── /store: public tool store ──
+        // The catalog is a JSON file in a public GitHub repo (v1/plugins.json, see
+        // AIOrchestrator.ToolStore). The command lists it and installs an entry into
+        // Tools/<Tool>/ from the plugin's release zip; it never reaches the model.
+        private async Task ToolStoreAsync(string args)
+        {
+            var parts = args.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var sub = parts.Length > 0 ? parts[0].ToLowerInvariant() : "list";
+            if (sub == "install")
+            {
+                if (parts.Length < 2) { AddNote(Dictionary.ToolStoreUsage); return; }
+                await StoreInstallAsync(parts[1]);
+                return;
+            }
+            if (sub != "list") { AddNote(Dictionary.ToolStoreUsage); return; }
+
+            AddNote(Dictionary.ToolStoreFetching);
+            var entries = await ToolStore.ListAsync(refresh: true);
+            if (entries.Count == 0) { AddNote(Dictionary.ToolStoreEmpty); return; }
+
+            // Same layout rule as the scheduled-tasks table: the description column takes what
+            // is left of the chat viewport, so no row wraps and the columns stay aligned.
+            var installed = ToolStore.InstalledVersions(ToolPlugins.Host);
+            var width = Math.Max(64, (_chatView?.Viewport.Width ?? 100) - 1);
+            var nameWidth = Math.Clamp(width / 6, 14, 24);
+            const int versionWidth = 11, stateWidth = 12;
+            var descWidth = Math.Max(20, width - nameWidth - versionWidth - stateWidth - 3);
+
+            var sb = new StringBuilder();
+            sb.Append(Cell(Dictionary.ToolStoreColName, nameWidth)).Append(' ')
+              .Append(Cell(Dictionary.ToolStoreColVersion, versionWidth)).Append(' ')
+              .Append(Cell(Dictionary.ToolStoreColState, stateWidth)).Append(' ')
+              .Append(Cell(Dictionary.ToolStoreColDescription, descWidth)).Append('\n');
+
+            foreach (var e in entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                var state = Dictionary.ToolStoreStateNew;
+                if (e.IsManual) state = Dictionary.ToolStoreStateManual;
+                else if (installed.TryGetValue(e.PackageId, out var have))
+                    state = e.ParsedVersion is { } want && want > have
+                        ? Dictionary.ToolStoreStateUpdate
+                        : Dictionary.ToolStoreStateInstalled;
+
+                sb.Append(Cell(e.Name, nameWidth)).Append(' ')
+                  .Append(Cell(e.Version.Length > 0 ? e.Version : Dictionary.None, versionWidth)).Append(' ')
+                  .Append(Cell(state, stateWidth)).Append(' ')
+                  .Append(Cell(e.Description.Replace('\n', ' ').Trim(), descWidth)).Append('\n');
+            }
+            sb.Append('\n').Append(Dictionary.ToolStoreHint);
+            AddNote(sb.ToString());
+        }
+
+        private async Task StoreInstallAsync(string name)
+        {
+            var entries = await ToolStore.ListAsync();
+            var entry = entries.FirstOrDefault(e =>
+                e.Name.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+                e.PackageId.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (entry == null) { AddNote(string.Format(Dictionary.ToolStoreNotFound, name), error: true); return; }
+            if (entry.IsManual)
+            {
+                AddNote(string.Format(Dictionary.ToolStoreManual, entry.Name, $"https://github.com/{entry.Repo}"));
+                return;
+            }
+
+            var hostVersion = typeof(ConsoleTui).Assembly.GetName().Version ?? new Version(0, 0);
+            if (!entry.IsCompatibleWith(hostVersion))
+            {
+                AddNote(string.Format(Dictionary.ToolStoreMinHost, entry.Name, entry.MinHostVersion), error: true);
+                return;
+            }
+
+            AddNote(string.Format(Dictionary.ToolStoreInstalling, entry.Name, entry.Version));
+            try
+            {
+                await ToolStore.InstallAsync(entry, ToolPlugins.Host.ToolsDirectory);
+                AddNote(string.Format(Dictionary.ToolStoreInstallOk, entry.Name, entry.Version));
+            }
+            catch (PluginUpdater.AgentBusyException)
+            {
+                AddNote(Dictionary.ToolStoreBusy, error: true);
+            }
         }
 
         // ── /taskscheduler: deterministic scheduler console ──

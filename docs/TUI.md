@@ -54,7 +54,7 @@ The top menu bar has six menus (labels follow the UI language):
 |---|---|
 | **Chat** | New Chat (`Ctrl+N`) · Clear History (`Ctrl+L`) · TTS (`/tts`) · Commands (`/…`) · Retry Last (`Ctrl+Y`) · Exit (`Ctrl+Q`) |
 | **File** | Files (`/files`) · Attach (`/attach`) |
-| **Settings** (IT: *Impostazioni*) | LLM & Provider (`/providers`) · Email (SMTP + IMAP) (`/email`) · General (`/general`) · Tools (`/tools`) · Scheduled tasks (`/taskscheduler`) · TTS Engine (`/ttsengine`) · SIP (`/sip`) · Telegram (`/telegram`) |
+| **Settings** (IT: *Impostazioni*) | LLM & Provider (`/providers`) · Email (SMTP + IMAP) (`/email`) · General (`/general`) · Tools (`/tools`) · Tool store (`/store`) · Scheduled tasks (`/taskscheduler`) · TTS Engine (`/ttsengine`) · SIP (`/sip`) · Telegram (`/telegram`) |
 | **Session** (IT: *Sessione*) | LLM Model (`/model`) · Voice (`/voice`) · Session Features (`/features`) · Status (`/status`) · Health (`/health`) |
 | **Web** | GUI (`/web`) · OfficeManager (`/officemanager`) |
 | **Help** (IT: *Aiuto*) | Auto-Update · Crash report · Malfunction reports · Check for updates (`/update`) · Help (`F1`) · Shortcuts (`?`) · Documentation (`/docs`) · Report Issues… · About |
@@ -75,6 +75,8 @@ that the agent is working.
 | `/general` | Open the **General** panel — logging, documents path, auto-start |
 | `/model [name]` | Switch the LLM provider for **this chat** (menu when no name given; context-window checked) — the default for new chats is the active provider set in **Settings → LLM & Provider**, it never changes when you use `/model` |
 | `/tools [name]` · `/agent` | Choose the agent's tools: quick presets or an individual-tool checklist (Space toggles; see below) |
+| `/store` · `/store list` · `/plugins` | List the public tool store: name, version, installed state and description (see [Tool store](#tool-store)) |
+| `/store install <name>` | Install a plugin tool from the store into `Tools/<Tool>/` — the host loads it within 30 s, no restart |
 | `/taskscheduler [list\|suspend\|reactivate\|remove\|delete\|update\|changeplanning …]` | Deterministic console for the planned work: prints the table of scheduled tasks and changes them without going through the model (see [Scheduled tasks](#scheduled-tasks)) |
 | `/malfunctionreport` | Toggle the agent's malfunction reports and feature requests to the GitHub repository (Help menu toggle; see [Agent reporting](agent-reporting.md)) |
 | `/voice [lang]` | Dictate from the server microphone into the input |
@@ -114,6 +116,20 @@ instruction of every planned task.
 The id is the number in the first column, so a long task name is never needed; a name works
 too, in quotes when it contains spaces. Every input that starts with `/` is a command: an
 unknown one answers with an "unknown command" note instead of a chat reply.
+
+## Tool store
+
+The generic tools ship with the app; the **niche** ones (LegalAssistantTool and the others
+that only some users need) are published in a public catalog and installed on request.
+`/store` prints a table — name, version, state (`installed` / `update` / `available` /
+`manual`) and description — read from `v1/plugins.json` in
+[`Graphene-Lab/AgentBridge-PluginStore`](https://github.com/Graphene-Lab/AgentBridge-PluginStore).
+
+`/store install <name>` downloads the plugin's GitHub Release zip into `Tools/<Tool>/`: the
+same payload the release updater applies, so `PluginUpdater` keeps the tool current afterwards.
+The host's watcher picks the new folder up within 30 seconds — no restart. An install is
+refused while an agent is executing, and a plugin with no release zip (OdooTool) is reported
+with the link to its own installer instead.
 
 ## Web GUI
 

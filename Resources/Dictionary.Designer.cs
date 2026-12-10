@@ -448,6 +448,15 @@ namespace AgentBridge.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Browse the public tool store and install a plugin tool (list, install &lt;name&gt;).
+        /// </summary>
+        public static string CmdToolStore {
+            get {
+                return ResourceManager.GetString("CmdToolStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Speak the last agent reply (or the given text) via Kokoro TTS.
         /// </summary>
         public static string CmdTts {
@@ -1650,6 +1659,15 @@ namespace AgentBridge.Resources {
         public static string MenuTools {
             get {
                 return ResourceManager.GetString("MenuTools", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tool store.
+        /// </summary>
+        public static string MenuToolStore {
+            get {
+                return ResourceManager.GetString("MenuToolStore", resourceCulture);
             }
         }
         
@@ -4728,6 +4746,168 @@ namespace AgentBridge.Resources {
         public static string TelegramPhaseLoginPendingPassword {
             get {
                 return ResourceManager.GetString("TelegramPhaseLoginPendingPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An agent is running: retry the install when it finishes..
+        /// </summary>
+        public static string ToolStoreBusy {
+            get {
+                return ResourceManager.GetString("ToolStoreBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DESCRIPTION.
+        /// </summary>
+        public static string ToolStoreColDescription {
+            get {
+                return ResourceManager.GetString("ToolStoreColDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NAME.
+        /// </summary>
+        public static string ToolStoreColName {
+            get {
+                return ResourceManager.GetString("ToolStoreColName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to STATE.
+        /// </summary>
+        public static string ToolStoreColState {
+            get {
+                return ResourceManager.GetString("ToolStoreColState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to VERSION.
+        /// </summary>
+        public static string ToolStoreColVersion {
+            get {
+                return ResourceManager.GetString("ToolStoreColVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The tool store is empty..
+        /// </summary>
+        public static string ToolStoreEmpty {
+            get {
+                return ResourceManager.GetString("ToolStoreEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading the public tool store….
+        /// </summary>
+        public static string ToolStoreFetching {
+            get {
+                return ResourceManager.GetString("ToolStoreFetching", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install with /store install &lt;name&gt;, then enable the tool with /tools..
+        /// </summary>
+        public static string ToolStoreHint {
+            get {
+                return ResourceManager.GetString("ToolStoreHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installing {0} {1}….
+        /// </summary>
+        public static string ToolStoreInstalling {
+            get {
+                return ResourceManager.GetString("ToolStoreInstalling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1} installed into Tools/ — enable it with /tools; the host loads it within 30 seconds..
+        /// </summary>
+        public static string ToolStoreInstallOk {
+            get {
+                return ResourceManager.GetString("ToolStoreInstallOk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no release zip: install it from {1}.
+        /// </summary>
+        public static string ToolStoreManual {
+            get {
+                return ResourceManager.GetString("ToolStoreManual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} requires AgentBridge {1} or newer..
+        /// </summary>
+        public static string ToolStoreMinHost {
+            get {
+                return ResourceManager.GetString("ToolStoreMinHost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No tool named &apos;{0}&apos; in the store..
+        /// </summary>
+        public static string ToolStoreNotFound {
+            get {
+                return ResourceManager.GetString("ToolStoreNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to installed.
+        /// </summary>
+        public static string ToolStoreStateInstalled {
+            get {
+                return ResourceManager.GetString("ToolStoreStateInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to manual.
+        /// </summary>
+        public static string ToolStoreStateManual {
+            get {
+                return ResourceManager.GetString("ToolStoreStateManual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to available.
+        /// </summary>
+        public static string ToolStoreStateNew {
+            get {
+                return ResourceManager.GetString("ToolStoreStateNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to update.
+        /// </summary>
+        public static string ToolStoreStateUpdate {
+            get {
+                return ResourceManager.GetString("ToolStoreStateUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Usage: /store | /store install &lt;name&gt;.
+        /// </summary>
+        public static string ToolStoreUsage {
+            get {
+                return ResourceManager.GetString("ToolStoreUsage", resourceCulture);
             }
         }
         

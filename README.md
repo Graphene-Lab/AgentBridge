@@ -560,6 +560,10 @@ Every input that starts with `/` is a command, and the host handles it. An unkno
 
 The id is the number in the first column, so a long task name is never needed. A name can also be used, in quotes when it contains spaces.
 
+## The tool store: the niche tools, on request
+
+The tools everyone can use ship with the app. The niche ones — a legal assistant, a CAD bridge, an ERP connector — live in a public catalog and are installed only by the people who need them. `/store` lists them with the description, the version and whether they are already installed; `/store install <name>` downloads the plugin into `Tools/` and the host loads it within 30 seconds. The catalog is a single JSON file in [Graphene-Lab/AgentBridge-PluginStore](https://github.com/Graphene-Lab/AgentBridge-PluginStore): a new tool is one pull request away, and hosting it costs nothing.
+
 ## Documentation
 
 > **This README is only the opening presentation.** It gives the idea of the product and its main abilities. The repository carries the complete documentation: architecture, configuration, every command and endpoint, the benchmark method and its results. Read it before judging or evaluating the project — a summary cannot show how the parts fit together, or how the claims were measured.
