@@ -1801,7 +1801,9 @@ _ = WebClientUpdater.Startup;
 // Windows → Task Scheduler logon task; Linux/macOS → systemd / launchd service.
 // ─────────────────────────────────────────────────────────────────────
 #if !DEBUG
-if (!SystemExtra.Util.IsService())
+var autoStartRegistered = SystemExtra.Util.IsService();
+Log.LogStep($"autostart: already registered = {autoStartRegistered}");
+if (!autoStartRegistered)
 {
     // The automatic start is invisible: --background leaves the tray icon (Windows, Linux)
     // or the Dock (macOS) as the way in, so a reboot never puts a console window in the way.
