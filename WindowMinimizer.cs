@@ -58,6 +58,26 @@ internal static class WindowMinimizer
         if (OperatingSystem.IsLinux()) return new LinuxWindowMinimizer();
         return new UnsupportedWindowMinimizer();
     }
+
+    /// <summary>
+    /// Hides the terminal window right away, before the UI exists (--background). Windows
+    /// creates that window before Main runs, so the TUI's own hide — which waits for the first
+    /// draw, after the server has started — leaves it on screen for the whole startup (measured
+    /// 2026-12-12: 5 s, 13 s, and once 105 s). Best-effort: the TUI hides again once it owns the
+    /// screen, and shows the window back if the tray icon cannot be created.
+    /// </summary>
+    public static void HideConsoleNow()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        WindowsTrayMinimizer.HideConsoleNow();
+    }
+
+    /// <summary>Shows the terminal window again — a hide that has no way back must not last.</summary>
+    public static void ShowConsoleNow()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        WindowsTrayMinimizer.ShowConsoleNow();
+    }
 }
 
 /// <summary>Platforms without a desktop window (or without a way to act on it).</summary>
@@ -119,21 +139,26 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
         }
 
         // The icon (or the hotkey) must exist BEFORE the window disappears: without either
-        // there would be no way back into a hidden console.
+        // there would be no way back into a hidden console. A window already hidden at startup
+        // (--background hides it before the server starts) is shown again when the way back
+        // cannot be created, so the app is never left unreachable.
+        _consoleWindow = Native.FindConsoleWindow();
         if (!_ready.Wait(TimeSpan.FromSeconds(5)) || (!_trayAdded && !_hotkeyAdded))
         {
             Log.LogStep($"Window hide refused: no tray icon and no hotkey (tray={_trayAdded}, hotkey={_hotkeyAdded})");
+            ShowBackIfHidden();
             return Dictionary.NoteHideUnsupported;
         }
 
-        _consoleWindow = Native.FindConsoleWindow();
         if (_consoleWindow == IntPtr.Zero)
         {
             Log.LogStep("Window hide refused: no terminal window to hide (headless or unknown host)");
             return Dictionary.NoteHideUnsupported;
         }
 
-        if (!Native.ShowWindow(_consoleWindow, Native.SW_HIDE))
+        // Already hidden by the early hide: nothing left to do, but the handle is kept so the
+        // tray icon and the global hotkey bring this same window back.
+        if (Native.IsWindowVisible(_consoleWindow) && !Native.ShowWindow(_consoleWindow, Native.SW_HIDE))
         {
             Log.LogStep("Window hide failed: ShowWindow(SW_HIDE) returned false");
             return Dictionary.NoteHideUnsupported;
@@ -141,6 +166,39 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
 
         Log.LogStep("TUI window hidden (tray icon restores it)", monitor: true);
         return null;
+    }
+
+    /// <summary>Hides the terminal window now, without a tray icon (see WindowMinimizer.HideConsoleNow).</summary>
+    public static void HideConsoleNow()
+    {
+        try
+        {
+            var hwnd = Native.FindConsoleWindow();
+            if (hwnd != IntPtr.Zero) Native.ShowWindow(hwnd, Native.SW_HIDE);
+        }
+        catch { }
+    }
+
+    /// <summary>Shows the terminal window again (see WindowMinimizer.ShowConsoleNow).</summary>
+    public static void ShowConsoleNow()
+    {
+        try
+        {
+            var hwnd = Native.FindConsoleWindow();
+            if (hwnd != IntPtr.Zero) Native.ShowWindow(hwnd, Native.SW_SHOW);
+        }
+        catch { }
+    }
+
+    /// <summary>Undoes a hide that has no way back — the console must stay reachable.</summary>
+    private void ShowBackIfHidden()
+    {
+        try
+        {
+            if (_consoleWindow != IntPtr.Zero && !Native.IsWindowVisible(_consoleWindow))
+                Native.ShowWindow(_consoleWindow, Native.SW_SHOW);
+        }
+        catch { }
     }
 
     public void Restore()
@@ -389,30 +447,31 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
         /// <summary>
         /// The window to hide. A classic console (conhost, or a debugger-hosted console) has a
         /// real window handle. Windows Terminal and VS-hosted terminals run the app against a
-        /// pseudoconsole instead, so the terminal window is located by its title — the tab
-        /// title is what <see cref="Console.Title"/> reports.
+        /// pseudoconsole instead: there the handle is conhost's own helper window — class
+        /// <c>PseudoConsoleWindow</c>, which reports itself visible while nothing is on screen —
+        /// so the real window is located by its title, the tab title <see cref="Console.Title"/>
+        /// reports.
         /// </summary>
         public static IntPtr FindConsoleWindow()
         {
             var hwnd = GetConsoleWindow();
-            if (hwnd != IntPtr.Zero && IsWindowVisible(hwnd)) return hwnd;
+            if (hwnd != IntPtr.Zero && IsWindowVisible(hwnd) && ClassName(hwnd) != "PseudoConsoleWindow")
+                return hwnd;
 
             string title;
             try { title = Console.Title; } catch { return IntPtr.Zero; }
             if (title.Length == 0) return IntPtr.Zero;
 
+            // A hidden window is accepted: --background hides it at startup, and this lookup runs
+            // again afterwards to keep the handle the tray icon restores.
             IntPtr best = IntPtr.Zero;
-            var className = new StringBuilder(256);
             EnumWindows((candidate, _) =>
             {
-                if (!IsWindowVisible(candidate) || GetWindowTextLength(candidate) == 0) return true;
+                if (GetWindowTextLength(candidate) == 0) return true;
                 var text = new StringBuilder(512);
                 GetWindowText(candidate, text, text.Capacity);
                 if (!string.Equals(text.ToString(), title, StringComparison.Ordinal)) return true;
-
-                className.Clear();
-                GetClassName(candidate, className, className.Capacity);
-                var cls = className.ToString();
+                var cls = ClassName(candidate);
                 if (cls is "CASCADIA_HOSTING_WINDOW_CLASS" or "ConsoleWindowClass")
                 {
                     best = candidate;
@@ -422,6 +481,14 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
                 return true;
             }, IntPtr.Zero);
             return best;
+        }
+
+        /// <summary>The window class name — what tells a real terminal window from conhost's helper.</summary>
+        private static string ClassName(IntPtr hWnd)
+        {
+            var name = new StringBuilder(256);
+            GetClassName(hWnd, name, name.Capacity);
+            return name.ToString();
         }
 
         /// <summary>

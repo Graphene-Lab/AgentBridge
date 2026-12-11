@@ -359,6 +359,16 @@ if (forceTui && !interactive)
     useTui = false;
 }
 
+// --background: Windows creates the console window before Main runs, so it is hidden here,
+// before the server starts. The TUI's own hide waits for its first draw — 5 to 13 seconds
+// later on this machine, once 105 — and the window sat on screen all that time. The title
+// goes first because a Windows Terminal window is found by it (FindConsoleWindow).
+if (useTui && startHidden)
+{
+    try { Console.Title = Dictionary.WindowTitle; } catch { }
+    WindowMinimizer.HideConsoleNow();
+}
+
 // The terminal UI owns the console: suppress ASP.NET's console logging so it
 // cannot garble the TUI (HTTP errors surface inside the UI itself).
 if (useTui)
@@ -1943,6 +1953,9 @@ if (useTui)
         // process every 60 s into the same failure. The console writers were silenced
         // for the TUI — restore them so this message is actually visible.
         try { Console.SetOut(realStandardOutput); Console.SetError(realStandardError); } catch { }
+        // Without a TUI there is no tray icon, so a window hidden by --background would have no
+        // way back: show it, since the message below is the only thing left to read.
+        WindowMinimizer.ShowConsoleNow();
         Console.Error.WriteLine("AgentBridge: the interface language files could not be loaded (damaged or incomplete install/update).");
         Console.Error.WriteLine("The terminal UI cannot start, but the server keeps running — the API stays available.");
         Console.Error.WriteLine("Reinstall the latest version to restore the terminal UI.");

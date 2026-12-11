@@ -5,7 +5,9 @@ exactly as usual — the server answers, the scheduled tasks run, the agent keep
 and a small icon in the system toolbar brings it back when you want to look.
 
 This is the mode the **automatic start** uses, so a reboot never puts a console window on
-your desktop.
+your desktop. On Windows the window is hidden as soon as the process starts, not when the
+interface is ready: waiting for the interface left it on screen for the whole startup (5 to
+13 s, measured).
 
 ## Where the icon is
 

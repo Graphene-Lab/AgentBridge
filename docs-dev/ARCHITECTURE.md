@@ -34,7 +34,7 @@ Standalone client ──HTTP──▶ AgentBridge (this project)
 | Mode | How |
 |---|---|
 | Terminal UI (default) | `agent` / `dotnet run` — the UI opens when the console is interactive |
-| Background | `agent --background` — the UI starts, then hides; the tray icon (Windows, Linux) or the Dock (macOS) restores it |
+| Background | `agent --background` — the terminal window is hidden at startup; the tray icon (Windows, Linux) or the Dock (macOS) restores it |
 | Server only | `agent --headless` (or `--no-gui`) — plain server console for scripts/CI |
 | Force UI | `agent --tui` — falls back to server-only when the console is not interactive |
 
@@ -50,6 +50,17 @@ alone and the tray opens a terminal with `agent --tui`, which attaches to the ru
 The Linux tray is a StatusNotifierItem driven through `libayatana-appindicator3` + GTK on a
 dedicated thread; every failure (missing library, headless session) is logged and leaves the
 taskbar entry as the way back.
+
+On Windows the hide is two steps, because the console window exists before `Main` runs:
+`Program.cs` sets the console title and calls `WindowMinimizer.HideConsoleNow()` before the
+server starts, then the TUI hides again once it owns the screen — that second call is what
+creates the tray icon and the global hotkey, and it finds the window already hidden and adopts
+it. Hiding only after the first draw left the window on screen for the whole startup (measured
+2026-12-12: 5 s, 13 s, once 105 s). `FindConsoleWindow` skips conhost's `PseudoConsoleWindow`
+helper — it reports itself visible while nothing is on screen — and locates the real window of
+Windows Terminal / VS by the console title, so the hide acts on the window the user sees. If
+the tray icon and the hotkey both fail, the window is shown again: a hidden console with no way
+back is never left behind.
 
 ## Tool file events (external apps and scripts)
 
