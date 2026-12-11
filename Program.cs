@@ -6,6 +6,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging;
 using AIOrchestrator;
 using UISupportGeneric;
 using AgentBridge.Resources;
@@ -241,6 +242,17 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = configArgs,
     ContentRootPath = AppContext.BaseDirectory
 });
+
+// Windows Event Log: WebApplication.CreateBuilder registers the EventLog logger by default on
+// Windows, writing to the ".NET Runtime" source. A standard user may not have write access to
+// that source, and Microsoft.Extensions.Logging rethrows a provider failure as an
+// AggregateException — so while Host.StartAsync logs a startup fault (a hosted service failing,
+// typically the port already in use) the log write itself replaced the real exception with a
+// Win32Exception "Access is denied" crash report (issue #150). AgentBridge logs to the console
+// and to its own file log, so the provider is disabled for every category. The filter is the
+// only way to drop a provider the default builder has already registered.
+if (OperatingSystem.IsWindows())
+    builder.Logging.AddFilter<Microsoft.Extensions.Logging.EventLog.EventLogLoggerProvider>(null, _ => false);
 
 // appsettings.json is user-editable config and lives under PersistentData\ (AppConfig): the
 // configuration chain is re-pointed at it WITHOUT changing precedence — the source is inserted
@@ -1996,12 +2008,15 @@ catch (ObjectDisposedException)
 
 // True when the exception chain is a socket bind conflict (port already in use).
 // Kestrel wraps the SocketException in AddressInUseException (itself an IOException).
+// AggregateException is unwrapped too: a hosted-service failure reaches the caller as one
+// when several services fault, and the logging layer aggregates provider failures as well.
 static bool IsAddressInUse(Exception ex)
 {
-    for (var e = ex; e != null; e = e.InnerException)
-        if (e is Microsoft.AspNetCore.Connections.AddressInUseException)
-            return true;
-    return false;
+    if (ex is Microsoft.AspNetCore.Connections.AddressInUseException)
+        return true;
+    if (ex is AggregateException aggregate)
+        return aggregate.InnerExceptions.Any(IsAddressInUse);
+    return ex.InnerException != null && IsAddressInUse(ex.InnerException);
 }
 
 // The locale-neutral AgentResultCode / FailureReason → localized phrase mapping lives in
