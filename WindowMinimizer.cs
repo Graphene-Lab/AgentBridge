@@ -282,9 +282,6 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
         private const int NIF_MESSAGE = 0x00000001;
         private const int NIF_ICON = 0x00000002;
         private const int NIF_TIP = 0x00000004;
-        private const uint IMAGE_ICON = 1;
-        private const uint LR_LOADFROMFILE = 0x00000010;
-        private const uint LR_DEFAULTSIZE = 0x00000040;
 
         public const int SW_HIDE = 0;
         public const int SW_SHOW = 5;
@@ -383,11 +380,11 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         public static extern int GetClassName(IntPtr hWnd, StringBuilder name, int maxCount);
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        public static extern IntPtr LoadImage(IntPtr instance, string name, uint type, int cx, int cy, uint load);
-
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         public static extern IntPtr LoadIcon(IntPtr instance, IntPtr name);
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        public static extern uint ExtractIconEx(string file, int index, out IntPtr large, out IntPtr small, uint count);
 
         /// <summary>
         /// The window to hide. A classic console (conhost, or a debugger-hosted console) has a
@@ -428,18 +425,24 @@ internal sealed class WindowsTrayMinimizer : IWindowMinimizer
         }
 
         /// <summary>
-        /// The application icon embedded in the executable (csproj ApplicationIcon,
-        /// branding\agentbridge.ico); a generic icon when extraction fails.
+        /// The icon embedded in the executable (csproj ApplicationIcon,
+        /// branding\agentbridge.ico) — the same one Explorer shows for agent.exe — so the tray
+        /// entry is recognisable as this app. A generic icon when extraction fails.
         /// </summary>
         public static IntPtr LoadAppIcon()
         {
             try
             {
                 var exe = Environment.ProcessPath;
-                if (!string.IsNullOrEmpty(exe))
+                // The icon is a resource inside the .exe, not a file LoadImage can read.
+                if (!string.IsNullOrEmpty(exe) && ExtractIconEx(exe, 0, out var large, out var small, 1) > 0)
                 {
-                    var icon = LoadImage(IntPtr.Zero, exe, IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
-                    if (icon != IntPtr.Zero) return icon;
+                    if (small != IntPtr.Zero)
+                    {
+                        if (large != IntPtr.Zero) DestroyIcon(large);
+                        return small;
+                    }
+                    if (large != IntPtr.Zero) return large;
                 }
             }
             catch { }

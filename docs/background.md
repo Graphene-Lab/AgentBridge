@@ -15,9 +15,10 @@ your desktop.
 | Linux | the system tray / panel (StatusNotifierItem) | restores the window, or opens a terminal with the interface |
 | macOS | the **Dock** | brings the app back, like any other application |
 
-On Windows the same restore also answers to **Ctrl+Alt+F12** (or Ctrl+Shift+F12, Alt+F12 if
-another program already owns the first combination), because a hidden console receives no
-keyboard input at all.
+On Windows the icon is the application's own — the one Explorer shows for `agent.exe` — so it
+is recognisable among the other notification-area entries. The same restore also answers to
+**Ctrl+Alt+F12** (or Ctrl+Shift+F12, Alt+F12 if another program already owns the first
+combination), because a hidden console receives no keyboard input at all.
 
 On Linux the icon needs `libayatana-appindicator3` (installed by default on Ubuntu and
 Fedora, where GNOME shows tray icons through the AppIndicator extension). When the desktop
