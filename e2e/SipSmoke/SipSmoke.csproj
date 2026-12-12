@@ -10,11 +10,9 @@
 
   <ItemGroup>
     <PackageReference Include="SIPSorcery" Version="10.0.15" />
-    <!-- Pin the JSON stack at the framework version: SIPSorcery's transitive System.Text.Json
-         reference can otherwise race with the shared framework copy at runtime (flaky
-         FileNotFoundException on System.Text.Encodings.Web during JsonSerializer.Serialize). -->
-    <PackageReference Include="System.Text.Json" Version="10.0.0" />
-    <PackageReference Include="System.Text.Encodings.Web" Version="10.0.0" />
+    <!-- No explicit System.Text.Json / System.Text.Encodings.Web pin: the .NET 10 SDK references
+         both implicitly and NU1510 reports the explicit ones as unused, so the framework copy is
+         what the harness binds anyway. Re-adding them changes nothing at runtime. -->
   </ItemGroup>
 
 </Project>

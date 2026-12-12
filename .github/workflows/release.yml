@@ -293,9 +293,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p /tmp/plugins publish/Tools publish/assets
-          # The Windows runner's Git Bash has no unzip (exit 127, 2026-12-12); bsdtar reads a
-          # zip on every runner, so it is the fallback.
-          extract() { if command -v unzip >/dev/null 2>&1; then unzip -qo "$1"; else tar -xf "$1"; fi; }
+          # The Windows runner's Git Bash has no unzip (exit 127, 2026-12-12), and its tar is
+          # GNU tar, which cannot read a zip. The Windows bsdtar can, so it is the fallback.
+          extract() {
+            if command -v unzip >/dev/null 2>&1; then unzip -qo "$1"; return; fi
+            bsdtar="$(cygpath -u "$SYSTEMROOT" 2>/dev/null)/System32/tar.exe"
+            if [ -x "$bsdtar" ]; then "$bsdtar" -xf "$1"; return; fi
+            tar -xf "$1"
+          }
           for tool in DocumentTool SpreadsheetTool OfficeTool PresentationTool OfficeSupportTool PodcastTool FreeCADTool MapTool; do
             # Latest release tag via the /releases/latest redirect (no API call, no rate limit).
             tag=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/Graphene-Lab/$tool/releases/latest" \
@@ -350,8 +355,12 @@ jobs:
             echo "::warning::cannot download $zip — /voice will be unavailable in this archive"
             exit 0
           fi
-          # Same fallback as the tool plugins: no unzip on the Windows runner.
-          if command -v unzip >/dev/null 2>&1; then (cd /tmp/voiceagent && unzip -qo "$zip"); else (cd /tmp/voiceagent && tar -xf "$zip"); fi
+          # Same fallback as the tool plugins: no unzip, and no zip-capable tar in PATH.
+          if command -v unzip >/dev/null 2>&1; then
+            (cd /tmp/voiceagent && unzip -qo "$zip")
+          else
+            (cd /tmp/voiceagent && "$(cygpath -u "$SYSTEMROOT" 2>/dev/null)/System32/tar.exe" -xf "$zip")
+          fi
           mkdir -p publish/voiceagent
           cp -r /tmp/voiceagent/AIOffice.VoiceAgent.Win/. publish/voiceagent/
           test -f publish/voiceagent/AIOffice.VoiceAgent.Win.exe \
@@ -772,6 +781,9 @@ jobs:
               the application's own icon, and `--background` hides the window you actually see —
               Windows Terminal's — before the interface is built, instead of a hidden helper
               window behind it.
+            - **Dependencies without known advisories.** `System.Security.Cryptography.Pkcs` moves
+              to 10.0.16 (MimeKit pulled 10.0.0, affected by two advisories) and SourceLink to
+              10.0.405 (its `Microsoft.Build.Tasks.Git` was flagged too).
 
             Windows users can close AgentBridge and install the new MSI, or use
             `/update` to upgrade from an earlier application version.
