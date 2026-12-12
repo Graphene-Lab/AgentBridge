@@ -223,6 +223,10 @@ function Invoke-SyncAll {
 # contains the pending changes.
 $script:coreRepos = @(
     @{ Dir = 'AIOrchestrator';   Pkg = 'graphene.aiorchestrator' },
+    # SystemExtra publishes on a tag only, like the others, and CI compiles AgentBridge against
+    # its published package: an untagged commit there never ships, and the build then fails on
+    # the missing member (measured 2026-12-12: SetAutoStart's new arguments).
+    @{ Dir = 'SystemExtra';      Pkg = 'systemextra' },
     @{ Dir = 'UISupportGeneric'; Pkg = 'uisupportgeneric' },
     @{ Dir = 'AllToMarkdown';    Pkg = 'alltomarkdown' },
     @{ Dir = 'MermaidRendering'; Pkg = 'mermaidrendering' },
