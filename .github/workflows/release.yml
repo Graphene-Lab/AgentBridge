@@ -293,6 +293,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p /tmp/plugins publish/Tools publish/assets
+          # The Windows runner's Git Bash has no unzip (exit 127, 2026-12-12); bsdtar reads a
+          # zip on every runner, so it is the fallback.
+          extract() { if command -v unzip >/dev/null 2>&1; then unzip -qo "$1"; else tar -xf "$1"; fi; }
           for tool in DocumentTool SpreadsheetTool OfficeTool PresentationTool OfficeSupportTool PodcastTool FreeCADTool MapTool; do
             # Latest release tag via the /releases/latest redirect (no API call, no rate limit).
             tag=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/Graphene-Lab/$tool/releases/latest" \
@@ -307,7 +310,7 @@ jobs:
               echo "::warning::cannot download $zip for $tool — tool will be missing from Tools/"
               continue
             fi
-            (cd /tmp/plugins && unzip -qo "$zip")
+            (cd /tmp/plugins && extract "$zip")
             mkdir -p "publish/Tools/$tool"
             cp -r "/tmp/plugins/$tool/." "publish/Tools/$tool/"
             if [ -d "/tmp/plugins/$tool/assets" ]; then
@@ -347,7 +350,8 @@ jobs:
             echo "::warning::cannot download $zip — /voice will be unavailable in this archive"
             exit 0
           fi
-          (cd /tmp/voiceagent && unzip -qo "$zip")
+          # Same fallback as the tool plugins: no unzip on the Windows runner.
+          if command -v unzip >/dev/null 2>&1; then (cd /tmp/voiceagent && unzip -qo "$zip"); else (cd /tmp/voiceagent && tar -xf "$zip"); fi
           mkdir -p publish/voiceagent
           cp -r /tmp/voiceagent/AIOffice.VoiceAgent.Win/. publish/voiceagent/
           test -f publish/voiceagent/AIOffice.VoiceAgent.Win.exe \
