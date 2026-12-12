@@ -753,16 +753,21 @@ jobs:
           body: |
             ### What changes in this release
 
-            - **Attachments from a file explorer.** `File -> Add attachments` (`/attachments`) opens
-              a full-screen explorer: folders first, then the files the server can read. Enter, or
-              a click now that the mouse works too, opens a folder or ticks a file; `..` goes back,
-              and the list fills the window from the first render.
-            - **One attachments entry.** The old "Files (/files)" panel is gone: `/attachments`
-              opens the explorer, `/attachments list` shows what is attached and
-              `/attachments rm <id>` removes one. `/files` and `/attachfiles` still work as aliases.
-            - **A failed call says why.** When the provider returns an error, the chat shows the
-              model, the HTTP status and the provider's own message instead of the generic
-              "no response".
+            - **Background mode.** `agent --background` runs with no window in the way: the
+              notification-area icon (Windows), the panel icon (Linux) or the Dock (macOS) brings
+              it back, and `F12` hides the window at any time. The automatic start uses this
+              mode, so a reboot no longer leaves a console window on the desktop.
+            - **Events.** A tool that writes a file can now launch a program of your own: handlers
+              in `PersistentData\appsettings.json` react to file events with placeholders — see
+              `docs/events.md`.
+            - **`/store`.** Lists the public tool store and installs a plugin tool without leaving
+              the interface.
+            - **Scheduled tasks survive a reboot.** Tasks saved in the task scheduler fire again
+              after a restart, even when nobody opens the scheduler in that session.
+            - **The background icon and the hide are right.** The notification-area entry carries
+              the application's own icon, and `--background` hides the window you actually see —
+              Windows Terminal's — before the interface is built, instead of a hidden helper
+              window behind it.
 
             Windows users can close AgentBridge and install the new MSI, or use
             `/update` to upgrade from an earlier application version.
