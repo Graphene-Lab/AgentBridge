@@ -143,6 +143,12 @@ AgentBridge.csproj): `release.yml` runs the 30-minute wait step **only when it i
 The push trigger and `workflow_dispatch` behave identically. A manual gate-off push without
 release.ps1 leaves the marker at its conservative default (`true`).
 
+`release.ps1` watches for the run the push should have created and, if `gh run list` does not
+show it within **8 minutes**, dispatches the same workflow itself. The window is deliberately
+generous: GitHub can take minutes to list a run that already exists, and on **2026-12-13** a
+2-minute window dispatched a second release run for the same day's version, which had to be
+cancelled by hand while the push run went on to build and publish.
+
 When the wait does run, it uses a **global 30-minute window** (nuget.org's official
 propagation time): every cycle (30 s) it checks **all** packages at today's version and stops
 as soon as every one is visible. After the window, a still-missing package is a **hard
