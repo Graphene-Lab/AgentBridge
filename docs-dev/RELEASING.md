@@ -386,6 +386,11 @@ Consequences:
 - Plugin and host releases are **independent**: a new plugin version is published by tagging
   the plugin repo (`git tag v1.yy.MM.dd && git push origin v1.yy.MM.dd`), and the next
   AgentBridge release ships it automatically (no NuGet wait, no version coordination).
+- **Order matters**: a host release bundles the latest **published** plugin zip at build time,
+  and the updater replaces `Tools/<Plugin>/` with it. Publish the plugin `v*` tag *before* the
+  AgentBridge release that must ship it: a local build copied into `Tools/` is overwritten at
+  the next update, and a plugin released after the host build waits for the next host release
+  (the daily auto-release check retries).
 - A plugin with **no release yet** is skipped with a `::warning::` in the fetch step — the
   tool is simply missing from `Tools/` until its repo publishes one.
 - The AgentBridge release gate (`IsPrerelease`) controls the host release only; it has no
