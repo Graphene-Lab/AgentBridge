@@ -483,6 +483,12 @@ AIOrchestrator.API.TaskSchedulerTool.SchedulerProvider = startupProvider;
 // even if nobody touches the scheduler tool in this run (the store used to be read lazily).
 AIOrchestrator.API.TaskSchedulerTool.ArmPersistedTasks();
 
+// Background loops of AIOrchestrator: the deterministic email poll, the task scheduler and the
+// sources plugins register (PhoneMissionTool's finished-missions poll). They run only during a
+// quiet period with no agent working, and the host excludes itself with
+// Setup.BackgroundLoopsEnabled = false (AIOffice).
+AIOrchestrator.Background.BackgroundLoops.Start();
+
 static string[] ResolveSchedulerTools()
 {
     try

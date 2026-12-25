@@ -315,6 +315,10 @@ public static class ConsoleTui
             new("taskscheduler", "list|suspend <id|name>|reactivate <id|name>|remove <id|name>|delete <id|name>|update <id|name> <instruction>|changeplanning <id|name> [time=HH:mm] [days=Mon,Tue] [interval=hours] [repeat=true|false] [start=yyyy-MM-dd] [end=yyyy-MM-dd] [dayofmonth=N] [dayofyear=N]",
                 Dictionary.CmdTaskscheduler, (t, a) => t.TaskSchedulerAsync(a), new[] { "/tasks", "/scheduler" },
                 MenuGroup: "settings", MenuTitle: Dictionary.MenuTaskscheduler),
+            // Persistent tasks waiting for the supervisor: /todo lists them, /todo <N> <answer>
+            // records the answer (and /1 … /9 are shortcuts for /todo 1 … /todo 9).
+            new("todo", "[<N> [answer]]", "Show the open tasks waiting for the supervisor; /todo <N> <answer> records the answer on task N (/1 … /9 are shortcuts)",
+                (t, a) => t.TodoAsync(a), MenuGroup: "session", MenuTitle: "ToDo"),
             new("ttsengine", "[name]", Dictionary.CmdTtsEngine, (t, a) => t.TtsEngineAsync(a),
                 MenuGroup: "settings", MenuTitle: Dictionary.MenuTtsEngine),
             new("sip", "status|config [set <key> <value>|reload]|call <sip-uri>|answer on|off|hangup", Dictionary.CmdSip, (t, a) => t.SipAsync(a),
@@ -476,6 +480,27 @@ public static class ConsoleTui
                 Role = "system",
                 Text = Dictionary.WelcomeMessage,
             });
+
+            // The ToDo list of the open tasks waiting for the supervisor, shown at startup:
+            // each line is numbered and /<N> <answer> records the supervisor's indication.
+            try
+            {
+                var todoOpen = AIOrchestrator.Tasks.TaskStore.AwaitingSupervisor();
+                if (todoOpen.Count > 0)
+                {
+                    var todoLines = todoOpen.Select((t, i) => $"{i + 1}. {t.Title} [{t.Id}]");
+                    _history.Add(new Entry
+                    {
+                        Role = "system",
+                        Text = "ToDo — open tasks waiting for your indication:\n" + string.Join("\n", todoLines) +
+                               "\nUse /<N> <answer> (e.g. /1 il preventivo è OK) to answer.",
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.LogStep($"ToDo startup list skipped ({ex.Message})");
+            }
             if (!string.IsNullOrEmpty(_hostError))
                 _history.Add(new Entry { Role = "system", Text = string.Format(Dictionary.HostErrorNote, _hostError) });
 
@@ -2403,6 +2428,11 @@ public static class ConsoleTui
                 ShowCommandMenu("");
                 return;
             }
+            if (int.TryParse(name, out var todoNumber) && todoNumber > 0)
+            {
+                TodoAsync(todoNumber + (args.Length > 0 ? " " + args : ""));
+                return;
+            }
             var cmd = Commands.FirstOrDefault(c =>
                 string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase) ||
                 (c.Aliases?.Any(a => a.Equals("/" + name, StringComparison.OrdinalIgnoreCase)) ?? false));
@@ -3595,6 +3625,36 @@ public static class ConsoleTui
                     return Task.CompletedTask;
             }
             ShowTasksTable(tool);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>The ToDo list of the persistent tasks waiting for the supervisor (see
+        /// AIOrchestrator.Tasks.TaskStore): /todo lists them, /todo &lt;N&gt; &lt;answer&gt; records the
+        /// answer on task N (and /1 … /9 are shortcuts).</summary>
+        private Task TodoAsync(string args)
+        {
+            var open = AIOrchestrator.Tasks.TaskStore.AwaitingSupervisor();
+            var rest = args.Trim();
+            if (rest.Length == 0)
+            {
+                if (open.Count == 0) { AddNote("ToDo: no task is waiting for the supervisor."); return Task.CompletedTask; }
+                AddNote("ToDo — open tasks waiting for the supervisor:\n" + string.Join("\n", open.Select((t, i) => $"{i + 1}. {t.Title} [{t.Id}]")));
+                return Task.CompletedTask;
+            }
+            var token = TakeToken(ref rest);
+            if (!int.TryParse(token, out var n) || n < 1 || n > open.Count)
+            {
+                AddNote($"ToDo: pick a number between 1 and {open.Count}.");
+                return Task.CompletedTask;
+            }
+            var task = open[n - 1];
+            if (rest.Length == 0)
+            {
+                AddNote($"Task {task.Id} — {task.Title}\n{task.Body}");
+                return Task.CompletedTask;
+            }
+            var ok = AIOrchestrator.Tasks.TaskStore.ApplySupervisorAnswer(task.Id, rest, out var error);
+            AddNote(ok ? $"Task {task.Id}: supervisor answer recorded." : $"Task {task.Id}: {error}");
             return Task.CompletedTask;
         }
 
