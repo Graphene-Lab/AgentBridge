@@ -319,6 +319,9 @@ public static class ConsoleTui
             // records the answer (and /1 … /9 are shortcuts for /todo 1 … /todo 9).
             new("todo", "[<N> [answer]]", "Show the open tasks waiting for the supervisor; /todo <N> <answer> records the answer on task N (/1 … /9 are shortcuts)",
                 (t, a) => t.TodoAsync(a), MenuGroup: "session", MenuTitle: "ToDo"),
+            // Setup/pairing QR codes of the enabled tools that support them (IToolQrSetup).
+            new("toolsetup", "", "Show the setup QR codes of the enabled tools that support them (e.g. PhoneMissionTool pairing)",
+                (t, a) => t.ToolSetupAsync(), MenuGroup: "session", MenuTitle: "Tool setup"),
             new("ttsengine", "[name]", Dictionary.CmdTtsEngine, (t, a) => t.TtsEngineAsync(a),
                 MenuGroup: "settings", MenuTitle: Dictionary.MenuTtsEngine),
             new("sip", "status|config [set <key> <value>|reload]|call <sip-uri>|answer on|off|hangup", Dictionary.CmdSip, (t, a) => t.SipAsync(a),
@@ -3626,6 +3629,59 @@ public static class ConsoleTui
             }
             ShowTasksTable(tool);
             return Task.CompletedTask;
+        }
+
+        /// <summary>Shows the setup QR codes of the enabled tools implementing IToolQrSetup (/toolsetup).</summary>
+        private Task ToolSetupAsync()
+        {
+            try
+            {
+                var shown = 0;
+                foreach (var name in EffectiveLoadedTools())
+                {
+                    var type = AIOrchestrator.McpToolRegistry.Resolve(name);
+                    if (type == null) continue;
+                    object? instance;
+                    try { instance = Activator.CreateInstance(type); } catch { continue; }
+                    if (instance is not AIOrchestrator.API.IToolQrSetup setup)
+                    {
+                        (instance as IDisposable)?.Dispose();
+                        continue;
+                    }
+                    try
+                    {
+                        var code = setup.GetSetupCode();
+                        var text = new StringBuilder();
+                        text.AppendLine(setup.SetupName);
+                        text.AppendLine(setup.SetupStatus);
+                        if (!string.IsNullOrWhiteSpace(code))
+                        {
+                            text.AppendLine(RenderAsciiQr(code));
+                            text.AppendLine("Code: " + code);
+                        }
+                        AddNote(text.ToString().TrimEnd());
+                        shown++;
+                    }
+                    finally
+                    {
+                        (instance as IDisposable)?.Dispose();
+                    }
+                }
+                if (shown == 0) AddNote("No enabled tool offers a setup QR code.");
+            }
+            catch (Exception ex)
+            {
+                AddNote($"Tool setup failed: {ex.Message}", error: true);
+            }
+            return Task.CompletedTask;
+        }
+
+        /// <summary>Renders a text as an ASCII QR code: "##" for dark modules, two spaces for light.</summary>
+        private static string RenderAsciiQr(string text)
+        {
+            using var generator = new QRCoder.QRCodeGenerator();
+            var data = generator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.L);
+            return new QRCoder.AsciiQRCode(data).GetGraphic(1, "##", "  ", true);
         }
 
         /// <summary>The ToDo list of the persistent tasks waiting for the supervisor (see

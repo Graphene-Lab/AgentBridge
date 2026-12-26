@@ -46,6 +46,7 @@
   <ItemGroup>
     <PackageReference Include="Terminal.Gui" Version="2.4.17" />
     <PackageReference Include="Terminal.Gui.Editor" Version="2.5.7" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
     <!-- Dual-reference pattern (as in UISupportBlazor): the local sibling project wins when
          present (solution builds); the NuGet package (1.* floating = always latest) is restored
          when the sibling is absent — CI builds against the published package. -->
