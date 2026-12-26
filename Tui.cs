@@ -3632,7 +3632,7 @@ public static class ConsoleTui
         }
 
         /// <summary>Shows the setup QR codes of the enabled tools implementing IToolQrSetup (/toolsetup).</summary>
-        private Task ToolSetupAsync()
+        private async Task ToolSetupAsync()
         {
             try
             {
@@ -3651,15 +3651,10 @@ public static class ConsoleTui
                     try
                     {
                         var code = setup.GetSetupCode();
-                        var text = new StringBuilder();
-                        text.AppendLine(setup.SetupName);
-                        text.AppendLine(setup.SetupStatus);
-                        if (!string.IsNullOrWhiteSpace(code))
-                        {
-                            text.AppendLine(RenderAsciiQr(code));
-                            text.AppendLine("Code: " + code);
-                        }
-                        AddNote(text.ToString().TrimEnd());
+                        if (string.IsNullOrWhiteSpace(code))
+                            AddNote($"{setup.SetupName}\n{setup.SetupStatus}");
+                        else
+                            await ShowSetupQrAsync(setup.SetupName, setup.SetupStatus, RenderAsciiQr(code), code);
                         shown++;
                     }
                     finally
@@ -3673,16 +3668,67 @@ public static class ConsoleTui
             {
                 AddNote($"Tool setup failed: {ex.Message}", error: true);
             }
-            return Task.CompletedTask;
+        }
+
+        private Task ShowSetupQrAsync(string name, string status, string qr, string code)
+        {
+            var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Ui(() =>
+            {
+                try { ShowSetupQrDialog(name, status, qr, code); tcs.SetResult(); }
+                catch (Exception ex) { tcs.SetException(ex); }
+            });
+            return tcs.Task;
+        }
+
+        // The QR is 37 columns and 37 rows (one full character cell per module): taller than
+        // the chat pane, which scrolls the top of it out of view, so a dialog sized to the
+        // code is the only way a phone camera can see it whole.
+        private void ShowSetupQrDialog(string name, string status, string qr, string code)
+        {
+            var lines = qr.Replace("\r", "").Split('\n');
+            var qrWidth = lines.Max(l => l.Length);
+            var codeLine = "Code: " + code;
+            var width = Math.Max(qrWidth, Math.Max(status.Length, codeLine.Length)) + 4;
+            var dlg = new Dialog
+            {
+                Title = name,
+                Width = width,
+                Height = lines.Length + 9,
+                SchemeName = "Dark",
+            };
+            var qrView = new Editor
+            {
+                Text = qr.Replace("\r", ""),
+                X = 1,
+                Y = 0,
+                Width = qrWidth,
+                Height = lines.Length,
+                ReadOnly = true,
+                WordWrap = false,
+                CanFocus = false,
+                GutterOptions = GutterOptions.None,
+                SchemeName = "Dark",
+            };
+            var hint = new Label { Text = status, X = 1, Y = lines.Length, Width = Dim.Fill() - 2 };
+            var codeLabel = new Label { Text = codeLine, X = 1, Y = lines.Length + 1, Width = Dim.Fill() - 2 };
+            dlg.Add(qrView, hint, codeLabel);
+            var close = new Button { Text = Dictionary.Close };
+            close.Accepted += (_, _) => _app.RequestStop(dlg);
+            dlg.AddButton(close);
+            _app.Run(dlg);
         }
 
         /// <summary>Renders a text as a compact QR code: half-block characters, one column per
-        /// module and two rows per character, so it fits the chat pane without wrapping.</summary>
+        /// module and two rows per character, so the code is 19 rows tall and its modules are
+        /// square on the terminal cell (about 9×19 px). Light modules are white blocks and dark
+        /// ones stay the black background — the dark-on-light polarity scanners expect; an
+        /// inverted QR is refused.</summary>
         private static string RenderAsciiQr(string text)
         {
             using var generator = new QRCoder.QRCodeGenerator();
             var data = generator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.L);
-            return new QRCoder.AsciiQRCode(data).GetGraphicSmall(true, true);
+            return new QRCoder.AsciiQRCode(data).GetGraphicSmall(true, false);
         }
 
         /// <summary>The ToDo list of the persistent tasks waiting for the supervisor (see
