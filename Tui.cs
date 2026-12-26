@@ -3676,12 +3676,13 @@ public static class ConsoleTui
             return Task.CompletedTask;
         }
 
-        /// <summary>Renders a text as an ASCII QR code: "##" for dark modules, two spaces for light.</summary>
+        /// <summary>Renders a text as a compact QR code: half-block characters, one column per
+        /// module and two rows per character, so it fits the chat pane without wrapping.</summary>
         private static string RenderAsciiQr(string text)
         {
             using var generator = new QRCoder.QRCodeGenerator();
             var data = generator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.L);
-            return new QRCoder.AsciiQRCode(data).GetGraphic(1, "##", "  ", true);
+            return new QRCoder.AsciiQRCode(data).GetGraphicSmall(true, true);
         }
 
         /// <summary>The ToDo list of the persistent tasks waiting for the supervisor (see
