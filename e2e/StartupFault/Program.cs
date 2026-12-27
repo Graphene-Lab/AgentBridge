@@ -106,7 +106,7 @@ internal static class Program
         }
 
         var url = $"http://127.0.0.1:{Port}";
-        var arguments = $"--headless --no-update --SkipIndexingOnStartup true --Urls {url}";
+        var arguments = $"--headless --no-update --SkipIndexingOnStartup true --prod --Urls {url}";
         Process? first = null;
         try
         {

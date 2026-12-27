@@ -93,7 +93,7 @@ internal static class Program
         // Every override sits IMMEDIATELY AFTER a bare switch: the order that used to swallow
         // the override key itself.
         var cmdArgs = $"--tui --Urls http://localhost:{ServerPort} --no-update --Sip:ListenPort {SipPort} " +
-                      "--enable-log --SkipIndexingOnStartup true";
+                      "--enable-log --SkipIndexingOnStartup true --prod";
         Console.WriteLine($"cmdline   : {cmdArgs}\n");
 
         Process? proc = null;

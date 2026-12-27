@@ -160,8 +160,9 @@ services. `Program.cs` configures `AIOrchestrator.DevMode` at the very start, be
 The code paths are the same as production: the differences are guards at the boundaries
 (paths in `AppConfig`/`Setup`, `BackgroundLoops.Start`, `TaskSchedulerService.Tick`,
 `TaskSchedulerTool`, `PhoneMissionDiscovery.Find`). Hosts that never call `DevMode.Configure`
-(AIOffice) keep the production behaviour. The e2e TUI smoke test launches the agent with
-`--prod` because it checks the real configuration of the machine (providers in `PersistentData`).
+(AIOffice) keep the production behaviour. The e2e harnesses that launch `agent.exe` (TuiSmoke, CliFlags, StartupFault, SipSmoke,
+ProviderSwitchPuppet, TuiPanelsPuppet) pass `--prod`: they check the real configuration of the
+machine (providers in `PersistentData`), not the isolated development mode.
 Rules and the engine-side table: AIOrchestrator `docs-dev/ARCHITECTURE.md` "Development mode
 (`AIOrchestrator.DevMode`)".
 

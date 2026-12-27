@@ -724,7 +724,7 @@ internal static class Program
         var server = Process.Start(new ProcessStartInfo
         {
             FileName = agentExe,
-            Arguments = $"--headless --no-update --enable-log --SkipIndexingOnStartup true --Urls {baseUrl} {sipArgs}",
+            Arguments = $"--headless --no-update --enable-log --SkipIndexingOnStartup true --prod --Urls {baseUrl} {sipArgs}",
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,

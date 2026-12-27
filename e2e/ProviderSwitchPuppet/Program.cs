@@ -153,7 +153,7 @@ internal static class Program
         Process.Start(new ProcessStartInfo(exe)
         {
             WorkingDirectory = bin,
-            Arguments = "--enable-log --SkipIndexingOnStartup true --no-update --tui",
+            Arguments = "--enable-log --SkipIndexingOnStartup true --no-update --tui --prod",
             UseShellExecute = true,
         })!;
 

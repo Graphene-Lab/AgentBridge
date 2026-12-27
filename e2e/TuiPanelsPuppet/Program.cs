@@ -193,7 +193,7 @@ internal static class Program
             proc = Process.Start(new ProcessStartInfo(exe)
             {
                 WorkingDirectory = agentBin,
-                Arguments = "--enable-log --SkipIndexingOnStartup true --no-update --tui",
+                Arguments = "--enable-log --SkipIndexingOnStartup true --no-update --tui --prod",
                 UseShellExecute = true,
             });
             Console.WriteLine($"agent pid : {proc!.Id}");
