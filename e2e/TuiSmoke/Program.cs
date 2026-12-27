@@ -46,10 +46,25 @@ internal static class Program
 
     internal static string StripAnsi(string s) => AnsiRe.Replace(s, "");
 
+    private static readonly StringBuilder _report = new();
+
     private static void Check(string name, bool cond)
     {
         if (cond) { _pass++; Console.WriteLine($"  OK   {name}"); }
         else { _fail++; Console.WriteLine($"  FAIL {name}"); }
+        lock (_report) _report.AppendLine((cond ? "  OK   " : "  FAIL ") + name);
+    }
+
+    // The result also goes to a file: when the harness runs in its own console window (needed
+    // for the ConPTY attach), its stdout is not captured by the caller.
+    private static void WriteResult(int pass, int fail)
+    {
+        try
+        {
+            var path = Path.Combine(Path.GetTempPath(), "tuismoke-result.txt");
+            File.WriteAllText(path, $"TuiSmoke: {pass} passed, {fail} failed{Environment.NewLine}{_report}");
+        }
+        catch { }
     }
 
     private static bool IsPortBusy(int port) =>
@@ -117,6 +132,7 @@ internal static class Program
         for (var attempt = 1; attempt <= 4; attempt++)
         {
             _pass = _fail = 0;
+            lock (_report) _report.Clear();
             if (attempt > 1)
             {
                 Console.WriteLine("  (UI did not render — relaunching once)");
@@ -130,6 +146,7 @@ internal static class Program
 
         Console.WriteLine();
         Console.WriteLine($"TuiSmoke: {_pass} passed, {_fail} failed");
+        WriteResult(_pass, _fail);
         return _fail == 0 ? 0 : 1;
     }
 
@@ -155,6 +172,20 @@ internal static class Program
         // If the child did not attach (headless), no point continuing: the retry relaunches.
         // Dump the screen first — without it a non-rendering UI leaves no evidence at all.
         if (!uiRendered) { DumpScreen(conpty, "UI DID NOT RENDER"); return false; }
+
+        // 1b) Development mode (AIOrchestrator.DevMode, launched here with --dev): the title
+        //     ends with "— DEV" and /status names the mode, the isolated sandbox and the loops.
+        if (cmdArgs.Contains("--dev"))
+        {
+            Check("development mode: title ends with — DEV", conpty.Screen.Contains("— DEV"));
+            conpty.Send("/status\r");
+            await conpty.WaitForNewTextAsync("development (", TimeSpan.FromSeconds(15));
+            var statusScreen = conpty.Screen;
+            Check("/status shows the development mode line", statusScreen.Contains("development (") && statusScreen.Contains(".agent-dev"));
+            Check("/status shows the background loops off", statusScreen.Contains("loops off"));
+            conpty.Send("\x1b");
+            await Task.Delay(500);
+        }
 
         // Locale-independent marker of the provider picker: it lists the providers
         // fetched from /v1/models as "id — name · ctx N". The dialog title (and every
@@ -385,10 +416,18 @@ internal static class Program
         // 7) Process still alive (no crash).
         CheckAlive(conpty, "process still alive after the interactions");
 
-        // 8) /exit shuts the app down cleanly (it must exit, not hang).
+        // 8) /exit shuts the app down cleanly (it must exit, not hang). Since 2026-10-29 the
+        //    shutdown is two-step: the first /exit saves the live session memories (CloseAllAsync,
+        //    timeout 30 s) and returns to the ready phase, the second /exit (or Ctrl+C) quits.
         conpty.Send("/exit\r");
         var exitSw = Stopwatch.StartNew();
-        while (!conpty.Exited && exitSw.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(100);
+        while (!conpty.Exited && exitSw.Elapsed < TimeSpan.FromSeconds(35)) await Task.Delay(100);
+        if (!conpty.Exited)
+        {
+            conpty.Send("/exit\r");
+            exitSw.Restart();
+            while (!conpty.Exited && exitSw.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(100);
+        }
         Check("/exit shuts the app down cleanly", conpty.Exited);
 
         // Diagnostics only on failure (dump output for debugging).
