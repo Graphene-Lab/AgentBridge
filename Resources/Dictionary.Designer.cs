@@ -718,6 +718,96 @@ namespace AgentBridge.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Configure….
+        /// </summary>
+        public static string DlgToolSetupConfigure {
+            get {
+                return ResourceManager.GetString("DlgToolSetupConfigure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not saved: {0}.
+        /// </summary>
+        public static string DlgToolSetupFailed {
+            get {
+                return ResourceManager.GetString("DlgToolSetupFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a tool to configure; Esc closes.
+        /// </summary>
+        public static string DlgToolSetupHint {
+            get {
+                return ResourceManager.GetString("DlgToolSetupHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No enabled tool needs a setup..
+        /// </summary>
+        public static string DlgToolSetupNone {
+            get {
+                return ResourceManager.GetString("DlgToolSetupNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ok.
+        /// </summary>
+        public static string DlgToolSetupOk {
+            get {
+                return ResourceManager.GetString("DlgToolSetupOk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show QR code.
+        /// </summary>
+        public static string DlgToolSetupQr {
+            get {
+                return ResourceManager.GetString("DlgToolSetupQr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill in: {0}.
+        /// </summary>
+        public static string DlgToolSetupRequired {
+            get {
+                return ResourceManager.GetString("DlgToolSetupRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saved: {0}.
+        /// </summary>
+        public static string DlgToolSetupSaved {
+            get {
+                return ResourceManager.GetString("DlgToolSetupSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tool setup.
+        /// </summary>
+        public static string DlgToolSetupTitle {
+            get {
+                return ResourceManager.GetString("DlgToolSetupTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to to be configured.
+        /// </summary>
+        public static string DlgToolSetupToConfigure {
+            get {
+                return ResourceManager.GetString("DlgToolSetupToConfigure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ↑↓ move · Space toggle · Close/Esc saves automatically.
         /// </summary>
         public static string DlgToolsHint {
@@ -2460,6 +2550,15 @@ namespace AgentBridge.Resources {
         public static string NoteTelegramUsage {
             get {
                 return ResourceManager.GetString("NoteTelegramUsage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tools not configured: {0}. Run /toolsetup to configure them..
+        /// </summary>
+        public static string NoteToolNotConfigured {
+            get {
+                return ResourceManager.GetString("NoteToolNotConfigured", resourceCulture);
             }
         }
         

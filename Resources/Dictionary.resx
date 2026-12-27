@@ -648,4 +648,15 @@ The previous documents area is still active — nothing was changed.</value></da
   <data name="PickHelp" xml:space="preserve"><value>Enter on a folder opens it, Enter on a file ticks it - Tab moves to the buttons - Esc cancels</value></data>
   <data name="BtnCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="NoteToolNotConfigured" xml:space="preserve"><value>Tools not configured: {0}. Run /toolsetup to configure them.</value></data>
+  <data name="DlgToolSetupTitle" xml:space="preserve"><value>Tool setup</value></data>
+  <data name="DlgToolSetupHint" xml:space="preserve"><value>Select a tool to configure; Esc closes</value></data>
+  <data name="DlgToolSetupNone" xml:space="preserve"><value>No enabled tool needs a setup.</value></data>
+  <data name="DlgToolSetupOk" xml:space="preserve"><value>ok</value></data>
+  <data name="DlgToolSetupToConfigure" xml:space="preserve"><value>to be configured</value></data>
+  <data name="DlgToolSetupConfigure" xml:space="preserve"><value>Configure…</value></data>
+  <data name="DlgToolSetupQr" xml:space="preserve"><value>Show QR code</value></data>
+  <data name="DlgToolSetupSaved" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="DlgToolSetupRequired" xml:space="preserve"><value>Fill in: {0}</value></data>
+  <data name="DlgToolSetupFailed" xml:space="preserve"><value>Not saved: {0}</value></data>
 </root>

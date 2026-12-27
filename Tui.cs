@@ -319,8 +319,9 @@ public static class ConsoleTui
             // records the answer (and /1 … /9 are shortcuts for /todo 1 … /todo 9).
             new("todo", "[<N> [answer]]", "Show the open tasks waiting for the supervisor; /todo <N> <answer> records the answer on task N (/1 … /9 are shortcuts)",
                 (t, a) => t.TodoAsync(a), MenuGroup: "session", MenuTitle: "ToDo"),
-            // Setup/pairing QR codes of the enabled tools that support them (IToolQrSetup).
-            new("toolsetup", "", "Show the setup QR codes of the enabled tools that support them (e.g. PhoneMissionTool pairing)",
+            // Setup of the enabled tools that support it: questions with validation (IToolSetup)
+            // and pairing QR codes (IToolQrSetup), labelled ok / to be configured.
+            new("toolsetup", "", "Configure the enabled tools that need a setup (questions with validation) or show their pairing QR code",
                 (t, a) => t.ToolSetupAsync(), MenuGroup: "session", MenuTitle: "Tool setup"),
             new("ttsengine", "[name]", Dictionary.CmdTtsEngine, (t, a) => t.TtsEngineAsync(a),
                 MenuGroup: "settings", MenuTitle: Dictionary.MenuTtsEngine),
@@ -465,6 +466,17 @@ public static class ConsoleTui
                 Normal = new TuiAttribute(Color.Gray, Color.Black),
                 Focus = new TuiAttribute(Color.Gray, Color.Black),
             });
+            // /toolsetup list: a configured tool reads green, one waiting for setup reads amber.
+            SchemeManager.AddScheme("Ok", new Scheme
+            {
+                Normal = new TuiAttribute(Color.BrightGreen, Color.Black),
+                Focus = new TuiAttribute(Color.Black, Color.BrightGreen),
+            });
+            SchemeManager.AddScheme("Attention", new Scheme
+            {
+                Normal = new TuiAttribute(Color.BrightYellow, Color.Black),
+                Focus = new TuiAttribute(Color.Black, Color.BrightYellow),
+            });
             // Busy indicator (top-right of the menu-bar row): its background is the MENU
             // BAR's own background (read from the theme's "Menu" scheme) rather than opaque
             // black, and the ink is dark gray — readable, yet distinct from the black menu
@@ -519,6 +531,7 @@ public static class ConsoleTui
             // first chat request, so the enabled tools survive a TUI restart.
             RestoreAgentSelection();
             WarnToolOverlaps(startup: true);
+            WarnUnconfiguredTools(startup: true);
         }
 
         public Task RunAsync()
@@ -705,6 +718,7 @@ public static class ConsoleTui
                     CommandMenuItem("model"),
                     CommandMenuItem("voice"),
                     CommandMenuItem("features"),
+                    CommandMenuItem("toolsetup"),
                     CommandMenuItem("status"),
                     CommandMenuItem("health"),
                 }),
@@ -3316,6 +3330,7 @@ public static class ConsoleTui
             UpdateStatusUi();
             AddEntryPointNote();
             WarnToolOverlaps();
+            WarnUnconfiguredTools();
         }
 
         // ── /tools selection persistence ──
@@ -3484,6 +3499,7 @@ public static class ConsoleTui
             UpdateStatusUi();
             AddEntryPointNote();    // feedback: which tools the agent now actually has
             WarnToolOverlaps();
+            WarnUnconfiguredTools();
 
             dlg.Dispose();
             _inputField?.SetFocus();
@@ -3631,43 +3647,254 @@ public static class ConsoleTui
             return Task.CompletedTask;
         }
 
-        /// <summary>Shows the setup QR codes of the enabled tools implementing IToolQrSetup (/toolsetup).</summary>
+        // ── Tool setup (/toolsetup): the enabled tools that declare IToolSetup (questions +
+        //    validation) or IToolQrSetup (pairing QR code). The list labels each tool ok / to be
+        //    configured and reopens after an action so the label follows the new state.
+
+        private sealed record ToolSetupEntry(string ToolName, string SetupName, string Status, bool Configured, bool HasSetup, bool HasQr);
+
+        // Instantiates only the tools that implement a setup interface, so the other tools keep
+        // their constructor untouched.
+        private List<ToolSetupEntry> SetupEntries()
+        {
+            var entries = new List<ToolSetupEntry>();
+            foreach (var name in EffectiveLoadedTools())
+            {
+                var type = AIOrchestrator.McpToolRegistry.Resolve(name);
+                if (type == null) continue;
+                if (!typeof(AIOrchestrator.API.IToolSetup).IsAssignableFrom(type) &&
+                    !typeof(AIOrchestrator.API.IToolQrSetup).IsAssignableFrom(type))
+                    continue;
+                object? instance;
+                try { instance = Activator.CreateInstance(type); } catch { continue; }
+                try
+                {
+                    var setup = instance as AIOrchestrator.API.IToolSetup;
+                    var qr = instance as AIOrchestrator.API.IToolQrSetup;
+                    entries.Add(new ToolSetupEntry(name,
+                        setup?.SetupName ?? qr!.SetupName,
+                        setup?.SetupStatus ?? qr!.SetupStatus,
+                        setup?.IsConfigured ?? true,
+                        setup != null, qr != null));
+                }
+                finally
+                {
+                    (instance as IDisposable)?.Dispose();
+                }
+            }
+            return entries;
+        }
+
+        /// <summary>Lists the enabled tools with a setup, labels them ok / to be configured and runs the chosen one (/toolsetup).</summary>
         private async Task ToolSetupAsync()
         {
             try
             {
-                var shown = 0;
-                foreach (var name in EffectiveLoadedTools())
+                var entries = SetupEntries();
+                if (entries.Count == 0)
                 {
-                    var type = AIOrchestrator.McpToolRegistry.Resolve(name);
-                    if (type == null) continue;
-                    object? instance;
-                    try { instance = Activator.CreateInstance(type); } catch { continue; }
-                    if (instance is not AIOrchestrator.API.IToolQrSetup setup)
-                    {
-                        (instance as IDisposable)?.Dispose();
-                        continue;
-                    }
-                    try
-                    {
-                        var code = setup.GetSetupCode();
-                        if (string.IsNullOrWhiteSpace(code))
-                            AddNote($"{setup.SetupName}\n{setup.SetupStatus}");
-                        else
-                            await ShowSetupQrAsync(setup.SetupName, setup.SetupStatus, RenderAsciiQr(code), code);
-                        shown++;
-                    }
-                    finally
-                    {
-                        (instance as IDisposable)?.Dispose();
-                    }
+                    AddNote(Dictionary.DlgToolSetupNone);
+                    return;
                 }
-                if (shown == 0) AddNote("No enabled tool offers a setup QR code.");
+
+                while (true)
+                {
+                    var index = await RunOnUiAsync(() => ShowToolSetupListDialog(entries));
+                    if (index == null) return;
+                    await RunToolSetupActionAsync(entries[index.Value]);
+                    entries = SetupEntries();
+                }
             }
             catch (Exception ex)
             {
                 AddNote($"Tool setup failed: {ex.Message}", error: true);
             }
+        }
+
+        private Task<T> RunOnUiAsync<T>(Func<T> func)
+        {
+            var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Ui(() =>
+            {
+                try { tcs.SetResult(func()); }
+                catch (Exception ex) { tcs.SetException(ex); }
+            });
+            return tcs.Task;
+        }
+
+        private int? ShowToolSetupListDialog(List<ToolSetupEntry> entries)
+        {
+            var dlg = new Dialog
+            {
+                Title = Dictionary.DlgToolSetupTitle,
+                Width = Dim.Percent(80),
+                Height = Math.Min(entries.Count + 7, 22),
+                SchemeName = "Dark",
+            };
+            int? selected = null;
+            var y = 0;
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var index = i;
+                var entry = entries[i];
+                var state = entry.Configured ? Dictionary.DlgToolSetupOk : Dictionary.DlgToolSetupToConfigure;
+                var row = new Button
+                {
+                    Text = $"{entry.SetupName} — {state}",
+                    X = 1, Y = y, Width = Dim.Fill() - 2,
+                    SchemeName = entry.Configured ? "Ok" : "Attention",
+                };
+                OnButtonClicked(row, () => { selected = index; _app.RequestStop(dlg); });
+                dlg.Add(row);
+                y++;
+            }
+            dlg.Add(new Label { Text = Dictionary.DlgToolSetupHint, X = 1, Y = y, Width = Dim.Fill() - 2, SchemeName = "Hint" });
+            var close = new Button { Text = Dictionary.Close };
+            OnButtonClicked(close, () => _app.RequestStop(dlg));
+            dlg.AddButton(close);
+            _app.Run(dlg);
+            dlg.Dispose();
+            _inputField?.SetFocus();
+            return selected;
+        }
+
+        private async Task RunToolSetupActionAsync(ToolSetupEntry entry)
+        {
+            var type = AIOrchestrator.McpToolRegistry.Resolve(entry.ToolName);
+            if (type == null) return;
+            object? instance;
+            try { instance = Activator.CreateInstance(type); } catch { return; }
+            try
+            {
+                if (entry.HasQr)
+                {
+                    var showQr = !entry.HasSetup;
+                    if (entry.HasSetup && entry.HasQr)
+                    {
+                        var actions = new[] { Dictionary.DlgToolSetupConfigure, Dictionary.DlgToolSetupQr };
+                        var choice = await RunOnUiAsync(() => RunPickerDialog(entry.SetupName, actions));
+                        if (choice == null) return;
+                        showQr = choice == actions[1];
+                    }
+                    if (showQr)
+                    {
+                        await ShowQrAsync(instance);
+                        return;
+                    }
+                }
+
+                if (instance is not AIOrchestrator.API.IToolSetup setup) return;
+                var message = await RunOnUiAsync(() => ShowToolSetupFormDialog(setup));
+                if (message != null)
+                    AddNote(string.Format(Dictionary.DlgToolSetupSaved, message));
+            }
+            finally
+            {
+                (instance as IDisposable)?.Dispose();
+            }
+        }
+
+        private async Task ShowQrAsync(object instance)
+        {
+            if (instance is not AIOrchestrator.API.IToolQrSetup qr) return;
+            var code = qr.GetSetupCode();
+            if (string.IsNullOrWhiteSpace(code))
+                AddNote($"{qr.SetupName}\n{qr.SetupStatus}");
+            else
+                await ShowSetupQrAsync(qr.SetupName, qr.SetupStatus, RenderAsciiQr(code), code);
+        }
+
+        // One field per SetupQuestion (secret masked); OK runs ApplySetup, whose failure message
+        // stays in the dialog so the answers can be corrected. Returns the success message, or
+        // null when cancelled.
+        private string? ShowToolSetupFormDialog(AIOrchestrator.API.IToolSetup setup)
+        {
+            var questions = setup.GetSetupQuestions();
+            var dlg = new Dialog
+            {
+                Title = setup.SetupName,
+                Width = Dim.Percent(95),
+                Height = Math.Min(questions.Count + 9, 26),
+                SchemeName = "Dark",
+            };
+            dlg.Add(new Label { Text = setup.SetupStatus, X = 1, Y = 0, Width = Dim.Fill() - 2, SchemeName = "Hint" });
+            const int labelWidth = 26;
+            const int fieldX = 28;
+            const int fieldWidth = 40;
+            const int noteX = fieldX + fieldWidth + 1;
+            var fields = new List<(AIOrchestrator.API.SetupQuestion Question, TextField Field)>();
+            var y = 2;
+            foreach (var question in questions)
+            {
+                dlg.Add(new Label { Text = question.Label, X = 1, Y = y, Width = labelWidth });
+                var field = new TextField
+                {
+                    Text = question.Default ?? "",
+                    X = fieldX, Y = y, Width = fieldWidth,
+                    Secret = question.Kind == AIOrchestrator.API.SetupQuestionKind.Secret,
+                };
+                dlg.Add(field);
+                if (!string.IsNullOrEmpty(question.Help))
+                    dlg.Add(new Label { Text = question.Help, X = noteX, Y = y, Width = Dim.Fill() - noteX, SchemeName = "Hint" });
+                fields.Add((question, field));
+                y++;
+            }
+            var error = new Label { Text = "", X = 1, Y = y, Width = Dim.Fill() - 2, SchemeName = "Attention" };
+            dlg.Add(error);
+            string? result = null;
+            var ok = new Button { Text = Dictionary.BtnOk };
+            OnButtonClicked(ok, () =>
+            {
+                var answers = new Dictionary<string, string>(StringComparer.Ordinal);
+                var missing = new List<string>();
+                foreach (var (question, field) in fields)
+                {
+                    var value = (field.Text ?? "").Trim();
+                    if (question.Required && value.Length == 0) missing.Add(question.Label);
+                    if (question.Kind == AIOrchestrator.API.SetupQuestionKind.Url && value.Length > 0 &&
+                        (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))
+                    {
+                        error.Text = string.Format(Dictionary.DlgToolSetupFailed, value);
+                        return;
+                    }
+                    answers[question.Key] = value;
+                }
+                if (missing.Count > 0)
+                {
+                    error.Text = string.Format(Dictionary.DlgToolSetupRequired, string.Join(", ", missing));
+                    return;
+                }
+                AIOrchestrator.API.SetupResult applied;
+                try { applied = setup.ApplySetup(answers); }
+                catch (Exception ex) { applied = AIOrchestrator.API.SetupResult.Failure(ex.Message); }
+                if (!applied.Ok)
+                {
+                    error.Text = string.Format(Dictionary.DlgToolSetupFailed, applied.Message);
+                    return;
+                }
+                result = applied.Message;
+                _app.RequestStop(dlg);
+            });
+            var cancel = new Button { Text = Dictionary.BtnCancel };
+            OnButtonClicked(cancel, () => _app.RequestStop(dlg));
+            // Cancel first, OK last so Enter confirms the form (same order as the provider dialog).
+            dlg.AddButton(cancel);
+            dlg.AddButton(ok);
+            dlg.Initialized += (_, _) => { if (fields.Count > 0) fields[0].Field.SetFocus(); };
+            _app.Run(dlg);
+            dlg.Dispose();
+            _inputField?.SetFocus();
+            return result;
+        }
+
+        // Non-blocking warning: an enabled tool declares IToolSetup and is not configured yet.
+        private void WarnUnconfiguredTools(bool startup = false)
+        {
+            var names = SetupEntries().Where(e => e.HasSetup && !e.Configured).Select(e => e.SetupName).ToList();
+            if (names.Count == 0) return;
+            var text = string.Format(Dictionary.NoteToolNotConfigured, string.Join(", ", names));
+            if (startup) _history.Add(new Entry { Role = "error", Text = text });
+            else AddNote(text, error: true);
         }
 
         private Task ShowSetupQrAsync(string name, string status, string qr, string code)

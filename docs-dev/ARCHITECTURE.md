@@ -423,6 +423,21 @@ attempt across iterations). This is deliberate and it is the whole point: a tool
 off is not a candidate the agent may propose, and it has no way to turn it back on. The only place
 a disabled plugin is listed is the `/tools` checklist, where the **user** sees it.
 
+### Tool setup — `/toolsetup` and the unconfigured-tool warning
+
+A plugin tool that needs a manual configuration (an address, a token, a credential) declares it
+through `AIOrchestrator.API.IToolSetup` (`IsConfigured`, `SetupStatus`, `GetSetupQuestions`,
+`ApplySetup`); a pairing flow that shows a QR code keeps `IToolQrSetup`; a tool may implement both
+(PhoneMissionTool: connection via `IToolSetup`, Team To Do pairing via `IToolQrSetup`). The TUI
+`/toolsetup` (`Tui.ToolSetupAsync`) lists the enabled tools that implement either interface, labels
+them `ok` (green) or `to be configured` (amber), opens one form with the `IToolSetup` questions
+(secret fields masked, URL checked by the host, `ApplySetup` errors kept in the dialog so the
+answers can be fixed) and shows the QR code of `IToolQrSetup`; the list reopens after each action so
+the label follows the new state. At startup — and after a tool-set change — `WarnUnconfiguredTools`
+adds a red note naming the active tools whose `IsConfigured` is false and points at `/toolsetup`;
+it never blocks and never opens a dialog. The settings file belongs to the tool (host
+`PersistentData\<Tool>.json` or the sandbox) and survives updates.
+
 ### Lean orchestrator — system tools in front, plugins behind a subagent
 
 > **Design decision (2026-09-18), on top of the policy above.** The token cost of the large

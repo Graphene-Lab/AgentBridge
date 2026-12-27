@@ -358,4 +358,15 @@ El área de documentos anterior sigue activa — no se ha cambiado nada.</value>
   <data name="PickHelp" xml:space="preserve"><value>Intro en una carpeta la abre, Intro en un archivo lo marca - Tab pasa a los botones - Esc cancela</value></data>
   <data name="BtnCancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="NoteToolNotConfigured" xml:space="preserve"><value>Herramientas sin configurar: {0}. Ejecuta /toolsetup para configurarlas.</value></data>
+  <data name="DlgToolSetupTitle" xml:space="preserve"><value>Configuración de herramientas</value></data>
+  <data name="DlgToolSetupHint" xml:space="preserve"><value>Elige una herramienta para configurar; Esc cierra</value></data>
+  <data name="DlgToolSetupNone" xml:space="preserve"><value>Ninguna herramienta activa requiere configuración.</value></data>
+  <data name="DlgToolSetupOk" xml:space="preserve"><value>ok</value></data>
+  <data name="DlgToolSetupToConfigure" xml:space="preserve"><value>por configurar</value></data>
+  <data name="DlgToolSetupConfigure" xml:space="preserve"><value>Configurar…</value></data>
+  <data name="DlgToolSetupQr" xml:space="preserve"><value>Mostrar código QR</value></data>
+  <data name="DlgToolSetupSaved" xml:space="preserve"><value>Guardado: {0}</value></data>
+  <data name="DlgToolSetupRequired" xml:space="preserve"><value>Rellena: {0}</value></data>
+  <data name="DlgToolSetupFailed" xml:space="preserve"><value>No guardado: {0}</value></data>
 </root>

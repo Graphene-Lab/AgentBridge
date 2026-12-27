@@ -307,7 +307,7 @@ internal static class Program
         {
             ("help", "\x1b"), ("shortcuts", "\x1b"), ("status", "\x1b"),
             ("features", ""), ("clear", ""), ("new", ""), ("retry", ""), ("health", ""),
-            ("attachments", "\x1b"), ("attach", "\x1b"), ("attachfiles", "\x1b"), ("tools", "\x1b"), ("telegram", "\x1b"),
+            ("attachments", "\x1b"), ("attach", "\x1b"), ("attachfiles", "\x1b"), ("tools", "\x1b"), ("toolsetup", "\x1b"), ("telegram", "\x1b"),
             ("model", "\x1b"), ("setup", "\x1b"),
         })
         {

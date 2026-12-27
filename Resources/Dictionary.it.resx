@@ -545,4 +545,15 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   <data name="PickHelp" xml:space="preserve"><value>Invio su una cartella la apre, Invio su un file mette la spunta - Tab passa ai pulsanti - Esc annulla</value></data>
   <data name="BtnCancel" xml:space="preserve"><value>Annulla</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="NoteToolNotConfigured" xml:space="preserve"><value>Strumenti non configurati: {0}. Esegui /toolsetup per configurarli.</value></data>
+  <data name="DlgToolSetupTitle" xml:space="preserve"><value>Configurazione strumenti</value></data>
+  <data name="DlgToolSetupHint" xml:space="preserve"><value>Scegli uno strumento da configurare; Esc chiude</value></data>
+  <data name="DlgToolSetupNone" xml:space="preserve"><value>Nessuno strumento attivo richiede configurazione.</value></data>
+  <data name="DlgToolSetupOk" xml:space="preserve"><value>ok</value></data>
+  <data name="DlgToolSetupToConfigure" xml:space="preserve"><value>da configurare</value></data>
+  <data name="DlgToolSetupConfigure" xml:space="preserve"><value>Configura…</value></data>
+  <data name="DlgToolSetupQr" xml:space="preserve"><value>Mostra codice QR</value></data>
+  <data name="DlgToolSetupSaved" xml:space="preserve"><value>Salvato: {0}</value></data>
+  <data name="DlgToolSetupRequired" xml:space="preserve"><value>Compila: {0}</value></data>
+  <data name="DlgToolSetupFailed" xml:space="preserve"><value>Non salvato: {0}</value></data>
 </root>

@@ -358,4 +358,15 @@ Der vorherige Dokumentbereich ist weiterhin aktiv — es wurde nichts geändert.
   <data name="PickHelp" xml:space="preserve"><value>Eingabe auf einem Ordner öffnet ihn, Eingabe auf einer Datei setzt das Häkchen - Tab zu den Schaltflächen - Esc bricht ab</value></data>
   <data name="BtnCancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="NoteToolNotConfigured" xml:space="preserve"><value>Nicht konfigurierte Tools: {0}. Führe /toolsetup aus, um sie zu konfigurieren.</value></data>
+  <data name="DlgToolSetupTitle" xml:space="preserve"><value>Tool-Einrichtung</value></data>
+  <data name="DlgToolSetupHint" xml:space="preserve"><value>Wähle ein Tool zum Einrichten; Esc schließt</value></data>
+  <data name="DlgToolSetupNone" xml:space="preserve"><value>Kein aktives Tool benötigt eine Einrichtung.</value></data>
+  <data name="DlgToolSetupOk" xml:space="preserve"><value>ok</value></data>
+  <data name="DlgToolSetupToConfigure" xml:space="preserve"><value>zu konfigurieren</value></data>
+  <data name="DlgToolSetupConfigure" xml:space="preserve"><value>Konfigurieren…</value></data>
+  <data name="DlgToolSetupQr" xml:space="preserve"><value>QR-Code anzeigen</value></data>
+  <data name="DlgToolSetupSaved" xml:space="preserve"><value>Gespeichert: {0}</value></data>
+  <data name="DlgToolSetupRequired" xml:space="preserve"><value>Ausfüllen: {0}</value></data>
+  <data name="DlgToolSetupFailed" xml:space="preserve"><value>Nicht gespeichert: {0}</value></data>
 </root>

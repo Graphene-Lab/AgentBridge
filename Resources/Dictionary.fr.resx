@@ -358,4 +358,15 @@ La zone de documents précédente est toujours active — rien n'a été modifi�
   <data name="PickHelp" xml:space="preserve"><value>Entrée sur un dossier l'ouvre, Entrée sur un fichier le coche - Tab passe aux boutons - Échap annule</value></data>
   <data name="BtnCancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="NoteToolNotConfigured" xml:space="preserve"><value>Outils non configurés : {0}. Lancez /toolsetup pour les configurer.</value></data>
+  <data name="DlgToolSetupTitle" xml:space="preserve"><value>Configuration des outils</value></data>
+  <data name="DlgToolSetupHint" xml:space="preserve"><value>Choisissez un outil à configurer ; Échap ferme</value></data>
+  <data name="DlgToolSetupNone" xml:space="preserve"><value>Aucun outil actif ne demande de configuration.</value></data>
+  <data name="DlgToolSetupOk" xml:space="preserve"><value>ok</value></data>
+  <data name="DlgToolSetupToConfigure" xml:space="preserve"><value>à configurer</value></data>
+  <data name="DlgToolSetupConfigure" xml:space="preserve"><value>Configurer…</value></data>
+  <data name="DlgToolSetupQr" xml:space="preserve"><value>Afficher le code QR</value></data>
+  <data name="DlgToolSetupSaved" xml:space="preserve"><value>Enregistré : {0}</value></data>
+  <data name="DlgToolSetupRequired" xml:space="preserve"><value>Remplissez : {0}</value></data>
+  <data name="DlgToolSetupFailed" xml:space="preserve"><value>Non enregistré : {0}</value></data>
 </root>

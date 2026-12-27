@@ -358,4 +358,15 @@ Powered by Terminal.Gui</value></data>
   <data name="PickHelp" xml:space="preserve"><value>Enter на папке открывает её, Enter на файле ставит отметку - Tab к кнопкам - Esc отменяет</value></data>
   <data name="BtnCancel" xml:space="preserve"><value>Отмена</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="NoteToolNotConfigured" xml:space="preserve"><value>Инструменты не настроены: {0}. Запустите /toolsetup, чтобы настроить их.</value></data>
+  <data name="DlgToolSetupTitle" xml:space="preserve"><value>Настройка инструментов</value></data>
+  <data name="DlgToolSetupHint" xml:space="preserve"><value>Выберите инструмент для настройки; Esc закрывает</value></data>
+  <data name="DlgToolSetupNone" xml:space="preserve"><value>Ни один активный инструмент не требует настройки.</value></data>
+  <data name="DlgToolSetupOk" xml:space="preserve"><value>ok</value></data>
+  <data name="DlgToolSetupToConfigure" xml:space="preserve"><value>требует настройки</value></data>
+  <data name="DlgToolSetupConfigure" xml:space="preserve"><value>Настроить…</value></data>
+  <data name="DlgToolSetupQr" xml:space="preserve"><value>Показать QR-код</value></data>
+  <data name="DlgToolSetupSaved" xml:space="preserve"><value>Сохранено: {0}</value></data>
+  <data name="DlgToolSetupRequired" xml:space="preserve"><value>Заполните: {0}</value></data>
+  <data name="DlgToolSetupFailed" xml:space="preserve"><value>Не сохранено: {0}</value></data>
 </root>
