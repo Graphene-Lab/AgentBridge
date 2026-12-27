@@ -369,4 +369,5 @@ Powered by Terminal.Gui</value></data>
   <data name="DlgToolSetupSaved" xml:space="preserve"><value>Сохранено: {0}</value></data>
   <data name="DlgToolSetupRequired" xml:space="preserve"><value>Заполните: {0}</value></data>
   <data name="DlgToolSetupFailed" xml:space="preserve"><value>Не сохранено: {0}</value></data>
+  <data name="StatusMode" xml:space="preserve"><value>режим</value></data>
 </root>

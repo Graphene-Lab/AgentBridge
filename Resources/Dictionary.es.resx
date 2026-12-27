@@ -369,4 +369,5 @@ El área de documentos anterior sigue activa — no se ha cambiado nada.</value>
   <data name="DlgToolSetupSaved" xml:space="preserve"><value>Guardado: {0}</value></data>
   <data name="DlgToolSetupRequired" xml:space="preserve"><value>Rellena: {0}</value></data>
   <data name="DlgToolSetupFailed" xml:space="preserve"><value>No guardado: {0}</value></data>
+  <data name="StatusMode" xml:space="preserve"><value>modo</value></data>
 </root>

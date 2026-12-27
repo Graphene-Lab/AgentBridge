@@ -674,7 +674,8 @@ public static class ConsoleTui
         {
             _mainWindow = new Window
             {
-                Title = Dictionary.WindowTitle,
+                // Development mode is always visible: a test run must never look like the real app.
+                Title = AIOrchestrator.DevMode.Enabled ? Dictionary.WindowTitle + " — DEV" : Dictionary.WindowTitle,
                 X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill(),
                 SchemeName = "Dark",
             };
@@ -4542,6 +4543,11 @@ public static class ConsoleTui
                 $"{"".PadRight(18)}server: {_serverUrl} {(_connected ? Dictionary.Connected : Dictionary.Unreachable)}",
                 string.Format(Dictionary.StatusPromptHistory.PadRight(18) + "{0}", _promptHistory.Count),
             };
+            if (AIOrchestrator.DevMode.Enabled)
+                lines.Add($"{Dictionary.StatusMode.PadRight(18)}development ({AIOrchestrator.DevMode.Source}) — "
+                    + $"config {AIOrchestrator.DevMode.PersistentDataFolder(AppContext.BaseDirectory)}, "
+                    + $"sandbox {Setup.DocumentsPath}, "
+                    + $"loops {(AIOrchestrator.DevMode.LoopsEnabled ? "on" : "off")}");
             if (_assetsMissing.Length > 0)
                 lines.Add(string.Format(Dictionary.NoteAssetsIncomplete, string.Join(", ", _assetsMissing)));
             return ShowPageUiAsync(Dictionary.PageAgentStatus, lines);

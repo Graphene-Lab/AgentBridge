@@ -51,8 +51,7 @@ public static class AutoUpdate
 
     // The toggle lives in the OS app-data folder (never in the app folder), so updates
     // cannot touch it — same tier as setup.json (see docs-dev/RELEASING.md, storage tiers).
-    private static string StatePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "agent", StateFile);
+    private static string StatePath => Path.Combine(AppConfig.AppDataDir, StateFile);
 
     private static string TempRoot => Path.Combine(Path.GetTempPath(), TempRootName);
 

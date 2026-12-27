@@ -556,4 +556,5 @@ L'area documenti precedente è ancora attiva — non è stato modificato nulla.<
   <data name="DlgToolSetupSaved" xml:space="preserve"><value>Salvato: {0}</value></data>
   <data name="DlgToolSetupRequired" xml:space="preserve"><value>Compila: {0}</value></data>
   <data name="DlgToolSetupFailed" xml:space="preserve"><value>Non salvato: {0}</value></data>
+  <data name="StatusMode" xml:space="preserve"><value>modalità</value></data>
 </root>

@@ -807,8 +807,7 @@ public static class SipBridge
     // PIN gate (AIOrchestrator): reusable across voice media; wired here for SIP DTMF. Lockout
     // persistence is delegated to SipBridge (sipstate.json).
     private static PinAuthGate Gate = new("", 3, TimeSpan.FromHours(24));
-    private static readonly string StatePath =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "agent", "sipstate.json");
+    private static readonly string StatePath = Path.Combine(AppConfig.AppDataDir, "sipstate.json");
 
     // G.711 static payload types (RFC 3551); RFC 4733 DTMF events use a dynamic type (usually 101).
     private const byte PcmuPayloadType = 0;

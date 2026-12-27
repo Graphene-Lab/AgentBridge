@@ -369,4 +369,5 @@ La zone de documents précédente est toujours active — rien n'a été modifi�
   <data name="DlgToolSetupSaved" xml:space="preserve"><value>Enregistré : {0}</value></data>
   <data name="DlgToolSetupRequired" xml:space="preserve"><value>Remplissez : {0}</value></data>
   <data name="DlgToolSetupFailed" xml:space="preserve"><value>Non enregistré : {0}</value></data>
+  <data name="StatusMode" xml:space="preserve"><value>mode</value></data>
 </root>

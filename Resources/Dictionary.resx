@@ -659,4 +659,5 @@ The previous documents area is still active — nothing was changed.</value></da
   <data name="DlgToolSetupSaved" xml:space="preserve"><value>Saved: {0}</value></data>
   <data name="DlgToolSetupRequired" xml:space="preserve"><value>Fill in: {0}</value></data>
   <data name="DlgToolSetupFailed" xml:space="preserve"><value>Not saved: {0}</value></data>
+  <data name="StatusMode" xml:space="preserve"><value>mode</value></data>
 </root>

@@ -369,4 +369,5 @@ Der vorherige Dokumentbereich ist weiterhin aktiv — es wurde nichts geändert.
   <data name="DlgToolSetupSaved" xml:space="preserve"><value>Gespeichert: {0}</value></data>
   <data name="DlgToolSetupRequired" xml:space="preserve"><value>Ausfüllen: {0}</value></data>
   <data name="DlgToolSetupFailed" xml:space="preserve"><value>Nicht gespeichert: {0}</value></data>
+  <data name="StatusMode" xml:space="preserve"><value>Modus</value></data>
 </root>

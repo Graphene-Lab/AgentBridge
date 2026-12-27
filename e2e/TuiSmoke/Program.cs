@@ -90,7 +90,9 @@ internal static class Program
         var rest = args.Skip(1).ToArray();
         var baseUrl = rest.Length > 0 && rest[0].StartsWith("http") ? rest[0] : "http://localhost:5291";
         var cmdArgs = rest.Length > 0 && rest[0].StartsWith("http") ? string.Join(' ', rest.Skip(1)) : string.Join(' ', rest);
-        if (string.IsNullOrWhiteSpace(cmdArgs) && exe.Contains("agent.exe")) cmdArgs = "--SkipIndexingOnStartup true";
+        // --prod: the smoke test drives the real configuration of this machine (providers.json in
+        // PersistentData), not the isolated development mode a Debug build turns on by default.
+        if (string.IsNullOrWhiteSpace(cmdArgs) && exe.Contains("agent.exe")) cmdArgs = "--SkipIndexingOnStartup true --prod";
 
         Console.WriteLine($"agent exe : {exe}");
         Console.WriteLine($"base url  : {baseUrl}");

@@ -4336,6 +4336,15 @@ namespace AgentBridge.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to mode.
+        /// </summary>
+        public static string StatusMode {
+            get {
+                return ResourceManager.GetString("StatusMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to prompt history: {0} entries.
         /// </summary>
         public static string StatusPromptHistory {

@@ -167,6 +167,15 @@ if (args.Contains("-h") || args.Contains("--help") || args.Contains("/?"))
                                   (default: <server dir>\voiceagent\AIOffice.VoiceAgent.Win.exe)
           --Urls <address>        Kestrel listening address, e.g. http://localhost:5290
           --environment <name>    ASP.NET environment: Development | Production
+          --dev / --prod          Force development mode on / off (default: a Debug build is on,
+                                  a Release build is off; AGENTBRIDGE_DEV=1/0 also works)
+          --dev-loops             Development mode only: allow the background loops (email poll,
+                                  task scheduler, plugin polls; AGENTBRIDGE_DEV_LOOPS=1 also works)
+
+        Development mode (isolated data and no real side effects — docs-dev/ARCHITECTURE.md):
+          config in PersistentData\dev, setup in %LocalAppData%\agent-dev\setup.json, sandbox in
+          Documents\.agent-dev, background loops off, tasks saved by an earlier run not resumed,
+          auto-update, crash and malfunction reports off, no mDNS discovery of PhoneMission.
 
         Terminal UI (default when the console is interactive):
           Without flags the console opens the Qwen-Code-style terminal UI (chat,
@@ -202,6 +211,37 @@ if (args.Contains("--apply-update"))
 
 // Remove leftovers of a previous update (rollback .old, stale temp area).
 AutoUpdate.CleanupOnStartup();
+
+// Development mode (docs-dev/ARCHITECTURE.md "Development mode"): a DEBUG build turns it on
+// unless AGENTBRIDGE_DEV=0, a Release build leaves it off unless AGENTBRIDGE_DEV=1; --dev/--prod
+// override. Configured BEFORE AppConfig.Initialize() and before anything reads a path: it moves
+// the persistent config to PersistentData\dev, the setup file to %LocalAppData%\agent-dev and the
+// sandbox to Documents\.agent-dev, keeps the background loops off (AGENTBRIDGE_DEV_LOOPS=1 or
+// --dev-loops allow them), never resumes tasks saved by an earlier run, and keeps auto-update,
+// crash and malfunction reports off.
+{
+    var devLoops = Environment.GetEnvironmentVariable("AGENTBRIDGE_DEV_LOOPS") == "1" || args.Contains("--dev-loops");
+    var envDev = Environment.GetEnvironmentVariable("AGENTBRIDGE_DEV");
+    bool devOn;
+    string devSource;
+    if (args.Contains("--dev")) { devOn = true; devSource = "--dev"; }
+    else if (args.Contains("--prod")) { devOn = false; devSource = "--prod"; }
+    else if (!string.IsNullOrWhiteSpace(envDev) && bool.TryParse(envDev.Trim(), out var envFlag)) { devOn = envFlag; devSource = "AGENTBRIDGE_DEV"; }
+    else
+    {
+#if DEBUG
+        devOn = true;
+        devSource = "debug build";
+#else
+        devOn = false;
+        devSource = "";
+#endif
+    }
+    AIOrchestrator.DevMode.Configure(devOn, devSource, devLoops);
+    if (devOn)
+        Console.WriteLine($"Development mode ON ({devSource}): config in {AIOrchestrator.DevMode.PersistentDataFolder(AppContext.BaseDirectory)}, "
+            + $"sandbox {Setup.DocumentsPath}, background loops {(devLoops ? "on" : "off")}");
+}
 
 // Single persistent-config layout (AppConfig): CWD anchored to the executable folder, legacy
 // root config files (appsettings/providers/telegram/tools) migrated into PersistentData\,
@@ -453,19 +493,22 @@ if (!string.IsNullOrWhiteSpace(documentsPathOverride)
 // The assembly was renamed AgentBridge → agent: migrate the credentials file so the
 // old %LocalAppData%\AgentBridge\setup.json still applies (Setup.SetupFilePath uses
 // the entry-assembly name).
-try
+if (!AIOrchestrator.DevMode.Enabled)
 {
-    var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    var oldSetup = Path.Combine(local, "AgentBridge", "setup.json");
-    var newSetup = Path.Combine(local, "agent", "setup.json");
-    if (File.Exists(oldSetup) && !File.Exists(newSetup))
+    try
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(newSetup)!);
-        File.Copy(oldSetup, newSetup);
-        Console.WriteLine($"Migrated setup.json: {oldSetup} → {newSetup}");
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var oldSetup = Path.Combine(local, "AgentBridge", "setup.json");
+        var newSetup = Path.Combine(AppConfig.AppDataDir, "setup.json");
+        if (File.Exists(oldSetup) && !File.Exists(newSetup))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(newSetup)!);
+            File.Copy(oldSetup, newSetup);
+            Console.WriteLine($"Migrated setup.json: {oldSetup} → {newSetup}");
+        }
     }
+    catch { /* best-effort migration */ }
 }
-catch { /* best-effort migration */ }
 
 Setup.Load();
 
@@ -615,6 +658,8 @@ TelegramBridge.Init(startupProvider, anonymize);
 // updates never touch it (see RELEASING.md, storage tiers).
 if (!AutoUpdate.LoadState(args.Contains("--no-update")))
     AutoUpdate.Enabled = app.Configuration.GetValue<bool>("AutoUpdate:Enabled", true);
+// Development mode: a development build never updates itself (and never pulls the web client).
+if (AIOrchestrator.DevMode.Enabled) AutoUpdate.Enabled = false;
 
 // Crash reporting toggle (TUI Settings → General → "Crash report" check box / /crashreport):
 // persisted state in the OS
@@ -623,6 +668,8 @@ if (!AutoUpdate.LoadState(args.Contains("--no-update")))
 // pre-filled GitHub issue the user reviews before submitting, see CrashReporter.cs).
 if (!CrashReporter.LoadState())
     CrashReporter.Enabled = app.Configuration.GetValue("CrashReport:Enabled", true);
+// Development mode: a development build does not open reports on the public repository.
+if (AIOrchestrator.DevMode.Enabled) CrashReporter.Enabled = false;
 CrashReporter.Repo = app.Configuration["CrashReport:Repo"] ?? CrashReporter.Repo;
 CrashReporter.Token = app.Configuration["CrashReport:Token"];
 
@@ -632,6 +679,8 @@ CrashReporter.Token = app.Configuration["CrashReport:Token"];
 // pipeline (MalfunctionReporterTool → CrashReporter.SendIssue). Own persisted gate in the
 // OS app-data folder, independent from CrashReport:Enabled; default ON.
 AIOrchestrator.API.MalfunctionReporterTool.LoadState();
+// Development mode: no malfunction reports from a development build either.
+if (AIOrchestrator.DevMode.Enabled) AIOrchestrator.API.MalfunctionReporterTool.Enabled = false;
 
 // Agent-tool errors (a tool method execution that threw and was surfaced to the agent) flow
 // into the SAME GitHub-issue pipeline as critical errors: ToolErrorReporter (AIOrchestrator)

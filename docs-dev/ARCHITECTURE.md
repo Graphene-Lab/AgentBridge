@@ -134,6 +134,36 @@ agent.exe --Urls http://localhost:5291 --Sip:ListenPort 6071
 
 Note: `%LocalAppData%\agent\` runtime files (`sipstate.json`, `setup.json`) are shared
 between all instances on the machine — the SIP PIN lockout state is machine-wide by design.
+A development run uses `%LocalAppData%\agent-dev\` instead (see below).
+
+## Development mode (Debug builds)
+
+A development run must not touch the real installation's configuration, documents, schedules or
+services. `Program.cs` configures `AIOrchestrator.DevMode` at the very start, before
+`AppConfig.Initialize()` and before anything reads a path:
+
+- a **Debug build** turns the mode on (`source = debug build`); a **Release build** leaves it off;
+- `AGENTBRIDGE_DEV=1|0` overrides, `--dev` / `--prod` override both;
+- `AGENTBRIDGE_DEV_LOOPS=1` or `--dev-loops` allows the background loops in development mode.
+
+| What | Production | Development mode |
+|---|---|---|
+| Persistent config (`AppConfig.PersistentDir`) | `<app>\PersistentData\` | `<app>\PersistentData\dev\` (own appsettings, providers, toolset, tools, telegram, rag_settings, tool settings files) |
+| App-data files (`AppConfig.AppDataDir`: setup.json, sipstate.json, auto-update state) | `%LocalAppData%\agent\` | `%LocalAppData%\agent-dev\` |
+| Default sandbox (`Setup.DocumentsPath`) | OS Documents | `Documents\.agent-dev\` (own TaskStore, own `/.phonemission`) |
+| Background loops (`BackgroundLoops.Start`: email poll, task scheduler, plugin polls) | start | do not start (logged), unless `AGENTBRIDGE_DEV_LOOPS=1` / `--dev-loops` |
+| Tasks (`TaskSchedulerService`, `TaskSchedulerTool`) | every due task runs; persisted schedules re-armed | only tasks created in this run run (`DevMode.CreatedThisRun`); persisted schedules are loaded in the dev store but not armed |
+| Auto-update, web-client update, crash and malfunction reports | on | off |
+| PhoneMissionTool LAN discovery (mDNS) | on | off — only an explicitly configured address works |
+| Visible sign | — | TUI window title ends with `— DEV`; `/status` has the "mode" line; startup prints `Development mode ON (source): config …, sandbox …, background loops …` |
+
+The code paths are the same as production: the differences are guards at the boundaries
+(paths in `AppConfig`/`Setup`, `BackgroundLoops.Start`, `TaskSchedulerService.Tick`,
+`TaskSchedulerTool`, `PhoneMissionDiscovery.Find`). Hosts that never call `DevMode.Configure`
+(AIOffice) keep the production behaviour. The e2e TUI smoke test launches the agent with
+`--prod` because it checks the real configuration of the machine (providers in `PersistentData`).
+Rules and the engine-side table: AIOrchestrator `docs-dev/ARCHITECTURE.md` "Development mode
+(`AIOrchestrator.DevMode`)".
 
 ## Configuration
 

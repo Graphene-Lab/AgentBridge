@@ -18,8 +18,15 @@ public static class AppConfig
 {
     private static string? _persistentDir;
 
-    /// <summary>The default persistent-config folder, next to the executable.</summary>
-    private static string DefaultPersistentDir => Path.Combine(AppContext.BaseDirectory, "PersistentData");
+    /// <summary>The default persistent-config folder, next to the executable. In development
+    /// mode it is PersistentData\dev\ (own configuration, never the real one — see DevMode).</summary>
+    private static string DefaultPersistentDir => AIOrchestrator.DevMode.PersistentDataFolder(AppContext.BaseDirectory);
+
+    /// <summary>Per-user app-data folder of this host: <c>%LocalAppData%\agent</c>, or
+    /// <c>%LocalAppData%\agent-dev</c> in development mode (setup.json, sipstate.json, auto-update
+    /// state) — a development run never shares the real user files.</summary>
+    public static string AppDataDir => AIOrchestrator.DevMode.SetupFolder(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "agent");
 
     /// <summary>User-editable configuration folder: inside the app folder but never part of
     /// any update (it is not in the release archive and the updater never touches it).
@@ -91,7 +98,7 @@ public static class AppConfig
             var root = !string.IsNullOrWhiteSpace(appData) && Path.IsPathRooted(appData)
                 ? appData
                 : Path.GetTempPath();
-            var fallback = Path.Combine(root, "agent", "PersistentData");
+            var fallback = AIOrchestrator.DevMode.PersistentDataFolder(Path.Combine(root, "agent"));
             EnsureWritable(fallback);
             _persistentDir = fallback;
             Console.Error.WriteLine(
@@ -99,11 +106,16 @@ public static class AppConfig
                 $"persistent configuration moved to {fallback}");
         }
 
-        MigrateLegacy(AppSettingsFile, "appsettings.json");
-        MigrateLegacy(ProvidersFile, "providers.json");
-        MigrateLegacy(TelegramFile, "telegram.json");
-        MigrateLegacy(TelegramSessionFile, "telegram.session");
-        MigrateLegacy(ToolsFile, "tools.json");
+        // Development mode never adopts the real installation's legacy files: its PersistentData\dev
+        // starts clean (default appsettings seeded below).
+        if (!AIOrchestrator.DevMode.Enabled)
+        {
+            MigrateLegacy(AppSettingsFile, "appsettings.json");
+            MigrateLegacy(ProvidersFile, "providers.json");
+            MigrateLegacy(TelegramFile, "telegram.json");
+            MigrateLegacy(TelegramSessionFile, "telegram.session");
+            MigrateLegacy(ToolsFile, "tools.json");
+        }
 
         // Seed the default appsettings.json (embedded copy of the repo file) so the ASP.NET
         // config chain and the file-writing components (SipBridge, TUI) always find it. A
