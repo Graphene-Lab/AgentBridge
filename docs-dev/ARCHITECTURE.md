@@ -136,14 +136,15 @@ Note: `%LocalAppData%\agent\` runtime files (`sipstate.json`, `setup.json`) are 
 between all instances on the machine — the SIP PIN lockout state is machine-wide by design.
 A development run uses `%LocalAppData%\agent-dev\` instead (see below).
 
-## Development mode (Debug builds)
+## Development mode (debugger attached)
 
 A development run must not touch the real installation's configuration, documents, schedules or
 services. `Program.cs` configures `AIOrchestrator.DevMode` at the very start, before
 `AppConfig.Initialize()` and before anything reads a path:
 
-- a **Debug build** turns the mode on (`source = debug build`); a **Release build** leaves it off;
-- `AGENTBRIDGE_DEV=1|0` overrides, `--dev` / `--prod` override both;
+- the mode is **on when the app runs under a debugger** (`Debugger.IsAttached` — F5 in the IDE,
+  `source = debugger attached`); a normal start is production, also of a Debug build;
+- `AGENTBRIDGE_DEV=1|0` and `--dev` / `--prod` override;
 - `AGENTBRIDGE_DEV_LOOPS=1` or `--dev-loops` allows the background loops in development mode.
 
 | What | Production | Development mode |

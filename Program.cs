@@ -167,15 +167,16 @@ if (args.Contains("-h") || args.Contains("--help") || args.Contains("/?"))
                                   (default: <server dir>\voiceagent\AIOffice.VoiceAgent.Win.exe)
           --Urls <address>        Kestrel listening address, e.g. http://localhost:5290
           --environment <name>    ASP.NET environment: Development | Production
-          --dev / --prod          Force development mode on / off (default: a Debug build is on,
-                                  a Release build is off; AGENTBRIDGE_DEV=1/0 also works)
+          --dev / --prod          Force development mode on / off (default: on when the app runs
+                                  under a debugger; AGENTBRIDGE_DEV=1/0 also works)
           --dev-loops             Development mode only: allow the background loops (email poll,
                                   task scheduler, plugin polls; AGENTBRIDGE_DEV_LOOPS=1 also works)
 
-        Development mode (isolated data and no real side effects — docs-dev/ARCHITECTURE.md):
-          config in PersistentData\dev, setup in %LocalAppData%\agent-dev\setup.json, sandbox in
-          Documents\.agent-dev, background loops off, tasks saved by an earlier run not resumed,
-          auto-update, crash and malfunction reports off, no mDNS discovery of PhoneMission.
+        Development mode (on under a debugger; isolated data and no real side effects —
+        docs-dev/ARCHITECTURE.md): config in PersistentData\dev, setup in
+        %LocalAppData%\agent-dev\setup.json, sandbox in Documents\.agent-dev, background loops off,
+        tasks saved by an earlier run not resumed, auto-update, crash and malfunction reports off,
+        no mDNS discovery of PhoneMission.
 
         Terminal UI (default when the console is interactive):
           Without flags the console opens the Qwen-Code-style terminal UI (chat,
@@ -212,13 +213,14 @@ if (args.Contains("--apply-update"))
 // Remove leftovers of a previous update (rollback .old, stale temp area).
 AutoUpdate.CleanupOnStartup();
 
-// Development mode (docs-dev/ARCHITECTURE.md "Development mode"): a DEBUG build turns it on
-// unless AGENTBRIDGE_DEV=0, a Release build leaves it off unless AGENTBRIDGE_DEV=1; --dev/--prod
-// override. Configured BEFORE AppConfig.Initialize() and before anything reads a path: it moves
-// the persistent config to PersistentData\dev, the setup file to %LocalAppData%\agent-dev and the
-// sandbox to Documents\.agent-dev, keeps the background loops off (AGENTBRIDGE_DEV_LOOPS=1 or
-// --dev-loops allow them), never resumes tasks saved by an earlier run, and keeps auto-update,
-// crash and malfunction reports off.
+// Development mode (docs-dev/ARCHITECTURE.md "Development mode"): on when the app runs under a
+// debugger (F5 in the IDE), or AGENTBRIDGE_DEV=1 / --dev; off otherwise (a normal start of a
+// Debug build behaves like production); --prod / AGENTBRIDGE_DEV=0 force it off. Configured
+// BEFORE AppConfig.Initialize() and before anything reads a path: it moves the persistent config
+// to PersistentData\dev, the setup file to %LocalAppData%\agent-dev and the sandbox to
+// Documents\.agent-dev, keeps the background loops off (AGENTBRIDGE_DEV_LOOPS=1 or --dev-loops
+// allow them), never resumes tasks saved by an earlier run, and keeps auto-update, crash and
+// malfunction reports off.
 {
     var devLoops = Environment.GetEnvironmentVariable("AGENTBRIDGE_DEV_LOOPS") == "1" || args.Contains("--dev-loops");
     var envDev = Environment.GetEnvironmentVariable("AGENTBRIDGE_DEV");
@@ -227,16 +229,8 @@ AutoUpdate.CleanupOnStartup();
     if (args.Contains("--dev")) { devOn = true; devSource = "--dev"; }
     else if (args.Contains("--prod")) { devOn = false; devSource = "--prod"; }
     else if (!string.IsNullOrWhiteSpace(envDev) && bool.TryParse(envDev.Trim(), out var envFlag)) { devOn = envFlag; devSource = "AGENTBRIDGE_DEV"; }
-    else
-    {
-#if DEBUG
-        devOn = true;
-        devSource = "debug build";
-#else
-        devOn = false;
-        devSource = "";
-#endif
-    }
+    else if (System.Diagnostics.Debugger.IsAttached) { devOn = true; devSource = "debugger attached"; }
+    else { devOn = false; devSource = ""; }
     AIOrchestrator.DevMode.Configure(devOn, devSource, devLoops);
     if (devOn)
         Console.WriteLine($"Development mode ON ({devSource}): config in {AIOrchestrator.DevMode.PersistentDataFolder(AppContext.BaseDirectory)}, "
