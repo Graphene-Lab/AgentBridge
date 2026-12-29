@@ -222,24 +222,13 @@ but stable and extensible):
 **context window, history size and estimated history tokens**, feature flags and platform
 capabilities.
 
-**Context-window guard.** A switch is refused with **`409 context_window_exceeded`** when the
-accumulated conversation overflows the target provider's context window — the exact
-"on-the-fly switch conflicts with the context window of the model in use" case:
-
-```json
-{
-  "error": "context_window_exceeded",
-  "detail": "The conversation needs ≈44744 tokens but provider 'ExllamaV2' has a context window of 8192 tokens. Reset the conversation (POST /v1/control with reset_history: true) or switch to a provider with a larger context window.",
-  "estimated_tokens": 44744,
-  "context_window": 8192,
-  "provider": "ExllamaV2"
-}
-```
-
-The same check applies to a per-request `llm_provider` on a session chat. The switch itself
-preserves the conversation (history is moved to the new provider's utility). Note that some
-providers block while being activated — e.g. `ExllamaV2` auto-starts the local
-ExLlamaV2 server and waits for it to become ready (up to 3 minutes, then it fails).
+**Context window.** A switch to a provider with a smaller context window, or a resumed transcript
+larger than the window, is no longer refused: the engine compacts the history automatically before
+the next request when it reaches 75% of the target provider's window (`ContextCompactor` in
+AIOrchestrator: free pruning of old tool outputs, then one structured summary, the most recent 25%
+verbatim). The switch itself preserves the conversation (history is moved to the new provider's
+utility). Note that some providers block while being activated — e.g. `ExllamaV2` auto-starts the
+local ExLlamaV2 server and waits for it to become ready (up to 3 minutes, then it fails).
 
 Per-request switching without a session works too: `"llm_provider": "Zai"` on any
 `/v1/chat/completions` body.

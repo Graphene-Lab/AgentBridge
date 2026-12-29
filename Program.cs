@@ -891,17 +891,6 @@ app.MapPost("/v1/chat/completions", async (
                     // rebinds with no visible interruption.
                     if (HasAssistantHistory(request.Messages))
                     {
-                        // The resent transcript is about to BECOME the new history, so the
-                        // context-window guard is checked on it BEFORE the session exists: a refused
-                        // continuation must not leave an orphan session behind (it would linger until
-                        // the idle timeout, spawn an employee in OfficeManager and record a memory
-                        // conversation at disposal, all for a run that never happened).
-                        var seedEstimate = EstimateTokens(
-                            string.Join("\n", SeedTurns(request.Messages).Select(t => t.Content)) + "\n" + prompt);
-                        var seedFitError = ContextFitErrorFor(seedEstimate, provider);
-                        if (seedFitError != null)
-                            return Results.Json(seedFitError, statusCode: 409);
-
                         session = CreateSeededSession(request.Messages, provider);
                         sessionResumed = true;   // the previous turns really came back
                     }
@@ -911,14 +900,12 @@ app.MapPost("/v1/chat/completions", async (
                     }
                 }
 
-                // Switch the LLM in use on the fly (history preserved), but refuse when the
-                // conversation overflows the target provider's context window.
+                // Switch the LLM in use on the fly (history preserved). A conversation larger than
+                // the target provider's window is not refused here: the engine compacts the history
+                // at 75% of that window before the next request (ContextCompactor).
                 var target = session.Orchestrator.Provider;
                 if (!string.Equals(target, provider, StringComparison.OrdinalIgnoreCase))
                     target = provider;
-                var fitError = ContextFitError(session, target, prompt);
-                if (fitError != null)
-                    return Results.Json(fitError, statusCode: 409);
                 if (!string.Equals(session.Orchestrator.Provider, provider, StringComparison.OrdinalIgnoreCase))
                     session.Orchestrator.SwitchProvider(provider);
             }
@@ -1592,12 +1579,7 @@ app.MapPost("/v1/control", async (ControlRequest request, CancellationToken ct) 
                 return Results.BadRequest(new { error });
 
             if (!string.Equals(session.Orchestrator.Provider, target, StringComparison.OrdinalIgnoreCase))
-            {
-                var fitError = ContextFitError(session, target, "");
-                if (fitError != null)
-                    return Results.Json(fitError, statusCode: 409);
                 session.Orchestrator.SwitchProvider(target);
-            }
         }
 
         if (request.Features != null)
@@ -1740,17 +1722,6 @@ app.MapPost("/mcp", async (HttpContext http, CancellationToken ct) =>
 
                         await session.Gate.WaitAsync(ct);
                         sessionGateHeld = true;
-                        var target = session.Orchestrator.Provider;
-                        if (!string.Equals(target, provider, StringComparison.OrdinalIgnoreCase))
-                            target = provider;
-                        var fitError = ContextFitError(session, target, prompt!);
-                        if (fitError != null)
-                            return McpOk(id, hasId, new
-                            {
-                                content = new[] { new { type = "text", text = JsonSerializer.Serialize(fitError) } },
-                                isError = true
-                            });
-
                         if (!string.Equals(session.Orchestrator.Provider, provider, StringComparison.OrdinalIgnoreCase))
                             session.Orchestrator.SwitchProvider(provider);
                     }
@@ -2166,33 +2137,6 @@ static string? ResolveProvider(string? requested, string startupProvider, out st
     }
     error = null;
     return provider;
-}
-
-// Context-window guard for the "switch the LLM in use on the fly" operation: estimates
-// the conversation tokens (accumulated history + the new prompt) and refuses when they
-// exceed the (target) provider's context window. Returns an error payload, or null when
-// the conversation fits.
-static object? ContextFitError(ActiveSession session, string targetProvider, string newPrompt)
-{
-    var history = session.Orchestrator.GetHistory();
-    return ContextFitErrorFor(EstimateTokens(string.Join("\n", history.Select(h => h.Content)) + "\n" + newPrompt), targetProvider);
-}
-
-// The same guard over a raw token estimate: used for the transcript a resumed session is about
-// to be seeded with (see the expired-session branch of /v1/chat/completions).
-static object? ContextFitErrorFor(int estimate, string targetProvider)
-{
-    var window = ProviderConfigs.Get(targetProvider).ContextWindow;
-    if (estimate <= window) return null;
-
-    return new
-    {
-        error = "context_window_exceeded",
-        detail = $"The conversation needs ≈{estimate} tokens but provider '{targetProvider}' has a context window of {window} tokens. Reset the conversation (POST /v1/control with reset_history: true) or switch to a provider with a larger context window.",
-        estimated_tokens = estimate,
-        context_window = window,
-        provider = targetProvider
-    };
 }
 
 // Resolves uploaded file ids to FileAttachment instances (original binary + converted
