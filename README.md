@@ -622,9 +622,9 @@ already available and offering several useful modules — turns the basic MES in
 the same agent reaches the company's ERP side as well. How far that goes will be described later,
 after specific advanced-MES case studies.
 
-The cross-repository map of the ecosystem — the plain-language description with its diagram and the
-technical one — lives in the PhoneMission repository (`docs/ecosystem.md` and
-`docs/ecosystem-technical.md`).
+The cross-repository map of the ecosystem — the plain-language description with its diagram, the
+technical one, and the MES page — lives in the PhoneMission repository (`docs/ecosystem.md`,
+`docs/ecosystem-technical.md` and `docs/mes.md`).
 
 ## Documentation
 
