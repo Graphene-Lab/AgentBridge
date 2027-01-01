@@ -564,6 +564,68 @@ The id is the number in the first column, so a long task name is never needed. A
 
 The tools everyone can use ship with the app. The niche ones — a legal assistant, a CAD bridge, an ERP connector — live in a public catalog and are installed only by the people who need them. `/store` lists them with the description, the version and whether they are already installed; `/store install <name>` downloads the plugin into `Tools/` and the host loads it within 30 seconds. The catalog is a single JSON file in [Graphene-Lab/AgentBridge-PluginStore](https://github.com/Graphene-Lab/AgentBridge-PluginStore): a new tool is one pull request away, and hosting it costs nothing.
 
+## The ecosystem: an AI-run MES, from a phone call to the shop floor
+
+AgentBridge is not alone. Other applications of the same family work with it — each one a face of
+the same agent — and together they can run a small company's production: a **basic MES
+(Manufacturing Execution System) managed by the AI**. A MES is the layer between the customer
+order and the work at the station: it decides what has to be produced, where and how much, and
+follows the execution. Here that layer is the agent and its tools.
+
+| Application | Its part in the ecosystem |
+| :--- | :--- |
+| **PhoneMission** *(separate repository)* | Answers and places phone calls, transcribes them and hands them to the agent: a customer ordering bread, a supplier confirming a delivery, a request that leaves something to do |
+| **[Team To Do](https://github.com/Graphene-Lab/team-to-do)** | The shared task list: tasks assigned to the agent by people, their comments, their progress; the agent works on a task when it is due and writes back what it did |
+| **[OperatorPanelTool](https://github.com/Graphene-Lab/OperatorPanelTool)** | The plugin that turns a production task into a job — steps, station, quantity, unit, machine, OPC UA telemetry nodes — and follows it |
+| **[Operator Panel](https://github.com/Graphene-Lab/Operator-Panel)** | The app at the station: it shows the job to the operator (in a browser, as a desktop app on Windows or Linux, or on an Android tablet) and the operator flags what is done or scrapped; OPC UA machines, when present, feed live counters and can be commanded, on a "dumb" machine the panel shows manual counters; panels are HTML5/JavaScript and can be changed by a coding harness inside Operator Panel, on the agent's request, with versions and rollback |
+
+```mermaid
+flowchart LR
+    CALL["PhoneMission<br/>a customer calls and orders"]
+    AGENT["AgentBridge<br/>the AI agents: understand, plan, decide"]
+    TTD["Team To Do<br/>tasks assigned to the agent, progress"]
+    TOOL["OperatorPanelTool<br/>the job: steps, station, quantities"]
+    PANEL["Operator Panel at the station<br/>the operator flags the work"]
+    MACHINE["OPC UA machine or oven<br/>counters, state, commands"]
+    CALL -->|"transcript: is there something to do?"| AGENT
+    AGENT -->|"a task for the agent"| TTD
+    TTD -->|"the agent works on the task when it is due"| AGENT
+    AGENT -->|"create_job: the production cycle"| TOOL
+    TOOL -->|"the job appears at the station"| PANEL
+    PANEL -->|"progress, completion, telemetry"| TOOL
+    TOOL -->|"the task is updated and closed; next station for a multi-step cycle"| TTD
+    PANEL <-->|"subscription values; start commands"| MACHINE
+```
+
+What was verified to work end to end:
+
+- **an order from the phone to the finished job** — the *Bottega del Dolce* simulation: the task
+  left by a triaged phone order becomes a production job (grissini, focacce, panini), the job
+  reaches the bakery station's Operator Panel, the operator flags progress and completion, the task
+  stays open describing the progress and is closed with the outcome;
+- **a multi-station cycle** — when the first station finishes, the follow-up task for the next
+  station (assembly → painting) is created and due for the scheduler, which runs it when no other
+  agent is working;
+- **the real app against the real tool** — pairing with the QR code or with the beacon on the local
+  network, the job on the panel, "+" and "Complete" reaching the tool and the task (browser test and
+  a real Android tablet);
+- **OPC UA** — the panel reads, writes and subscribes to a machine (tested against a simulated PLC)
+  and, when the machine disconnects, shows the data as stale and reconnects on its own;
+- **the coding harness** — the harness loop was verified end to end against a test model endpoint
+  (it writes a panel, validates it and saves a new version); the same harness changes panels on the
+  agent's request.
+
+### From a basic MES to a complete one
+
+Activating the ERP plugins — for example **[OdooTool](https://github.com/Graphene-Lab/OdooTool)**,
+already available and offering several useful modules — turns the basic MES into a complete one:
+the same agent reaches the company's ERP side as well. How far that goes will be described later,
+after specific advanced-MES case studies.
+
+The cross-repository map of the ecosystem — the plain-language description with its diagram and the
+technical one — lives in the PhoneMission repository (`docs/ecosystem.md` and
+`docs/ecosystem-technical.md`).
+
 ## Documentation
 
 > **This README is only the opening presentation.** It gives the idea of the product and its main abilities. The repository carries the complete documentation: architecture, configuration, every command and endpoint, the benchmark method and its results. Read it before judging or evaluating the project — a summary cannot show how the parts fit together, or how the claims were measured.
