@@ -27,6 +27,8 @@ A series of short guides written in plain language for anyone who uses AgentBrid
 | [The agent's memory](guide/14-The-Agents-Memory.md) | How the assistant remembers your work |
 | [Updates](guide/15-Updates.md) | How updates work and what they never touch |
 | [Your own AI app](guide/16-Using-AgentBridge-From-Your-Own-AI-App.md) | Using AgentBridge from Copilot, Claude Desktop or any other MCP client |
+| [Running the business](guide/17-Business-Management.md) | ERP (AI ERP, Odoo Community), the mailbox that becomes tasks, reports, legal opinions, maps |
+| [Working with a team](guide/18-Team-Collaboration.md) | Team To Do: the assistant as a team member, pairing with `/toolsetup`, chat, Operator Panel, PhoneMission |
 
 ## Guides
 

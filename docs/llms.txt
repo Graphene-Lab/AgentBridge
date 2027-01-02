@@ -1,10 +1,12 @@
 # AgentBridge
 
-> AgentBridge is a self-hosted server that runs AI agents with two interfaces in a single process: a full-screen chat terminal (TUI) and a standard HTTP API compatible with OpenAI, plus a native MCP connector. It automates office work (documents, spreadsheets, email, presentations, web research) while your data stays on your machine inside an application-level sandbox. Self-contained archives (~460 MB, no .NET needed) run on Windows x64, Linux x64/ARM64 and macOS (Intel / Apple Silicon), and work with local models (Ollama, ExLlamaV2) or cloud providers (DeepSeek, Z.ai, Gemini, Anthropic) with GDPR-ready anonymization. Reachable 24/7 via SIP phone and Telegram.
+> AgentBridge is a self-hosted server that runs AI agents with two interfaces in a single process: a full-screen chat terminal (TUI) and a standard HTTP API compatible with OpenAI, plus a native MCP connector. It automates office work (documents, spreadsheets, email, presentations, web research, ERP, Power BI) while your data stays on your machine inside an application-level sandbox, and it is the engine of an ecosystem that also covers the team's work (Team To Do) and the shop floor (Operator Panel), with PhoneMission on the telephone line. Self-contained archives (~460 MB, no .NET needed) run on Windows x64, Linux x64/ARM64 and macOS (Intel / Apple Silicon), and work with local models (Ollama, ExLlamaV2) or cloud providers (DeepSeek, Z.ai, Gemini, Anthropic) with GDPR-ready anonymization. Reachable 24/7 via SIP phone and Telegram.
 
 ## User documentation
 
 - [User manual](https://graphenelab.it/AgentBridge/MANUAL.md): install, configure the JSON files, use the terminal UI, connect a client to localhost — start here
+- [Running the business](https://graphenelab.it/AgentBridge/17-Business-Management.md): ERP (AI ERP, Odoo Community), the mailbox that becomes tasks, reports, legal opinions, maps
+- [Working with a team](https://graphenelab.it/AgentBridge/18-Team-Collaboration.md): Team To Do — the assistant as a team member, pairing with `/toolsetup`, chat, Operator Panel, PhoneMission
 - [Terminal UI reference](https://graphenelab.it/AgentBridge/TUI.md): every command, shortcut and mouse action
 - [HTTP API reference](https://graphenelab.it/AgentBridge/API.md): all endpoints — chat, sessions, LLM switching, TTS, voice, files, MCP connector
 - [MCP server](https://graphenelab.it/AgentBridge/MCP.md): use AgentBridge from any MCP client — VS Code/Copilot, Claude Desktop, generic hosts

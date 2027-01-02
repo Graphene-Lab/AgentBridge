@@ -80,6 +80,8 @@ You asked one thing, in plain language, and the agent used a permanent knowledge
 | Choose the AI that powers the assistant | [Choosing your AI](02-Choosing-Your-AI.md) |
 | The documents area in full detail | [Your documents area](04-Your-Documents-Area.md) |
 | Produce Word, Excel, PowerPoint and PDF files | [Creating documents](05-Creating-Documents.md) |
+| Run the company's operations (ERP, mailbox, reports) | [Running the business](17-Business-Management.md) |
+| Work with a team in Team To Do | [Working with a team](18-Team-Collaboration.md) |
 | Understand what stays on your machine | [Privacy and security](13-Privacy-and-Security.md) |
 
 The next guide in this series takes you through downloading and starting AgentBridge.

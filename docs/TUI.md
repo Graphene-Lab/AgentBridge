@@ -55,7 +55,7 @@ The top menu bar has six menus (labels follow the UI language):
 | **Chat** | New Chat (`Ctrl+N`) · Clear History (`Ctrl+L`) · TTS (`/tts`) · Commands (`/…`) · Retry Last (`Ctrl+Y`) · Exit (`Ctrl+Q`) |
 | **File** | Files (`/files`) · Attach (`/attach`) |
 | **Settings** (IT: *Impostazioni*) | LLM & Provider (`/providers`) · Email (SMTP + IMAP) (`/email`) · General (`/general`) · Tools (`/tools`) · Tool store (`/store`) · Scheduled tasks (`/taskscheduler`) · TTS Engine (`/ttsengine`) · SIP (`/sip`) · Telegram (`/telegram`) |
-| **Session** (IT: *Sessione*) | LLM Model (`/model`) · Voice (`/voice`) · Session Features (`/features`) · Status (`/status`) · Health (`/health`) |
+| **Session** (IT: *Sessione*) | LLM Model (`/model`) · Voice (`/voice`) · Session Features (`/features`) · Tool setup (`/toolsetup`) · Status (`/status`) · Health (`/health`) |
 | **Web** | GUI (`/web`) · OfficeManager (`/officemanager`) |
 | **Help** (IT: *Aiuto*) | Auto-Update · Crash report · Malfunction reports · Check for updates (`/update`) · Help (`F1`) · Shortcuts (`?`) · Documentation (`/docs`) · Report Issues… · About |
 
@@ -78,6 +78,7 @@ that the agent is working.
 | `/store` · `/store list` · `/plugins` | List the public tool store: name, version, installed state and description (see [Tool store](#tool-store)) |
 | `/store install <name>` | Install a plugin tool from the store into `Tools/<Tool>/` — the host loads it within 30 s, no restart |
 | `/taskscheduler [list\|suspend\|reactivate\|remove\|delete\|update\|changeplanning …]` | Deterministic console for the planned work: prints the table of scheduled tasks and changes them without going through the model (see [Scheduled tasks](#scheduled-tasks)) |
+| `/toolsetup` | Configure the enabled tools that declare a setup (questions with validation, e.g. the PhoneMission connection) or show their pairing QR code (Team To Do, Operator Panel); each tool is labelled **ok** or **to be configured**, and the host warns at startup when an active tool still needs its setup |
 | `/malfunctionreport` | Toggle the agent's malfunction reports and feature requests to the GitHub repository (Help menu toggle; see [Agent reporting](agent-reporting.md)) |
 | `/voice [lang]` | Dictate from the server microphone into the input |
 | `/tts [text]` | Speak the last agent reply (or the given text) — Kokoro TTS, WAV playback |
