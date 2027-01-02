@@ -19,6 +19,35 @@ AgentBridge stands apart from the harnesses you are familiar with because it is 
 > **Why teams choose this architecture**
 > AgentBridge is built on the AIOrchestrator library model: one runtime, one agent core, and one consistent operational flow across terminal and API. The result is faster execution, lower integration overhead, and stronger control than traditional multi-server MCP setups. Read the white paper: [Why the AIOrchestrator Library Model Outperforms Traditional MCP Deployments](docs/AIORCHESTRATOR-WHITEPAPER.md).
 
+## More than one application: an ecosystem that runs the business
+
+AgentBridge is **not a single application**. It is the engine at the centre of an **ecosystem of
+applications of the same family** — each one a face of the same agent — and the host that assembles it.
+The host does the work that has always been office work: documents, spreadsheets, presentations, email,
+ERP, business intelligence, legal research, the web, the telephone, the scheduler. The companion
+applications add what a single-machine assistant does not have on its own: a shared plan for a team of
+people and agents, a telephone line that turns conversations into work, and a station app that carries
+the work to the shop floor.
+
+| Piece | What it is | What it adds |
+| :--- | :--- | :--- |
+| **AgentBridge** (this repository) | The host: terminal UI, web GUI, OpenAI-compatible API, MCP, Telegram, SIP, OfficeManager | The agent and its abilities: documents, email, web, ERP (AI ERP and Odoo), Power BI, legal, scheduling, deterministic memory, structural sandbox |
+| **[Team To Do](https://github.com/Graphene-Lab/team-to-do)** | A trustless collaborative task manager for Windows, Android and iOS | The team workspace: teams and roles, projects, approval and rework workflow, comments, chat with the agent, reports, employee mode with PIN, Thank You points |
+| **PhoneMission** *(separate repository)* | A bridge that owns a phone line | The voice agent on the telephone: incoming and outgoing calls, a shared contact card per person, transcripts handed to the agent as tasks |
+| **[Operator Panel](https://github.com/Graphene-Lab/Operator-Panel)** | The app at the work station (browser, Windows/Linux desktop, Android tablet) | The production job on the shop floor: quantities done and scrapped, completion, OPC UA telemetry, panels built and versioned by a coding harness |
+| **[AI ERP](https://github.com/Graphene-Lab/AI-ERP)** · **Odoo Community** (via [OdooTool](https://github.com/Graphene-Lab/OdooTool)) | Two ERPs the agent drives | The company's core systems: sales and purchase cycles, stock, invoices, payments, projects, reports |
+
+The pieces are independent repositories published on GitHub by Graphene-Lab, and they join by
+**pairing, not by an account**: a QR code shown in the AgentBridge terminal (`/toolsetup`) pairs Team
+To Do and Operator Panel to the plugins running inside the host, a beacon on the local network lets a
+station find the host by itself, and the contacts, the tasks and the documents are files on the machine
+that owns the agent. The only network piece in the loop is a blind router that forwards encrypted
+packets it cannot read.
+
+Read on for the two sides this ecosystem covers — **[Business management](#business-management-the-agent-runs-the-companys-operations)**
+and **[Team collaboration](#team-collaboration-people-and-agents-in-the-same-workspace)** — and for
+the **[loop they form together](#the-ecosystem-at-work-an-ai-run-mes-from-a-phone-call-to-the-shop-floor)**.
+
 ## The architecture: one solution, and everything in it is a plugin
 
 AgentBridge is **not a single project**. It is a **solution** — a set of .NET projects that form
@@ -122,6 +151,10 @@ its own abilities — those are assemblies, called directly.
   (parametric 3D CAD), [ErpTool](https://github.com/Graphene-Lab/ErpTool),
   [OdooTool](https://github.com/Graphene-Lab/OdooTool),
   [PowerBITool](https://github.com/Graphene-Lab/PowerBITool)
+- **Coordination and production** — [PhoneMissionTool](https://github.com/Graphene-Lab/PhoneMissionTool)
+  (telephone missions, finished calls triaged into tasks, the agent's Team To Do side) and
+  [OperatorPanelTool](https://github.com/Graphene-Lab/OperatorPanelTool) (production jobs, stations,
+  OPC UA telemetry, panel harness commands)
 - **Always in the front line** — WebTool, FileTool, GitTool, TaskSchedulerTool and
   MalfunctionReporterTool ship inside the host, because every agent needs them on its first turn.
 
@@ -338,6 +371,126 @@ Our **Agentic AI** is designed to be installed on standalone devices, such as mi
   grow — future engines appear in `/ttsengine`. Full details in the
   [Text-to-speech guide](docs/TTS.md).
 
+## Business management: the agent runs the company's operations
+
+Office work does not stop at the document. The same agent drives the systems a company runs on, under
+the company's own rules and permissions, and keeps working when nobody is watching.
+
+### ERP, two ways
+
+- **[AI ERP](https://github.com/Graphene-Lab/AI-ERP) through [ErpTool](https://github.com/Graphene-Lab/ErpTool)** —
+  a free, open-source ERP (ASP.NET Core, PostgreSQL) the agent reads and writes as a normal ERP user
+  through a JWT-secured API. It runs the **sales cycle** end to end — quote, order, delivery, invoice,
+  payment, each step checked against the one before it — the **purchase cycle** — request, purchase
+  order, goods receipt, supplier bill matched to order and receipt, payment — plus stock transfers,
+  reservations, cycle counts, and reports such as sales by customer and the receivables aging. Every
+  company rule and permission still applies, and the agent never writes to the database directly.
+- **Odoo Community through [OdooTool](https://github.com/Graphene-Lab/OdooTool)** —
+  the free, self-hosted Odoo edition (customers, products, sales orders, invoices, stock, projects)
+  driven through Odoo's JSON-2 external API as the configured Odoo user, so access rights, record rules
+  and field-level permissions still apply. No Enterprise licence and no odoo.com subscription: one
+  installer script brings up PostgreSQL, Odoo 20 Community, AgentBridge and the plugin, and the agent
+  is enabled by default.
+
+Paired with the scheduler, the routine runs by itself: *"every morning, invoice what was delivered
+yesterday and tell me what is overdue."*
+
+### From the mailbox to the task list
+
+With SMTP/IMAP configured (EMailTool) the agent reads and writes email; a background pass
+(EmailWatcher) polls the mailbox during quiet periods, keeps a watermark so nothing is processed
+twice, and turns what needs action into tasks in the same task store the scheduler runs from. Before
+any model sees a message, a deterministic filter checks sender authentication (SPF, DMARC, DKIM) and
+content heuristics: a message scored as phishing is dropped without a model call, and spam, scams or
+abusive requests never become tasks. Every closed task leaves a line in an append-only journal — a
+minimal company history of what was done — and the agent's chat gets the index of open tasks and
+recent closures.
+
+### Reports, research, legal, documents
+
+- **[PowerBITool](https://github.com/Graphene-Lab/PowerBITool)** drives a real Power BI Desktop model:
+  tables, measures, charts, dashboards.
+- **[LegalAssistantTool](https://github.com/Graphene-Lab/LegalAssistantTool)** grounds legal opinions
+  in the Italian civil and criminal codes and the case law that interprets them — article text and
+  exact judgment reference with a link to the official source — and refuses to cite a norm or a
+  decision that does not exist in its archive.
+- **Deterministic memory and the documents area** answer from the company's own archive: invoices,
+  contracts, client files, product sheets, technical drawings — terabytes on ordinary hardware, no GPU
+  and no cloud index, with the retrieval done deterministically before the prompt reaches the model.
+- **The office tools** turn any of it into the finished artifact: Word document, Excel workbook,
+  PowerPoint deck or PDF report.
+- **MapTool** covers the territory: businesses by category or name, filters, competitor mapping and
+  routes for deliveries and technical interventions.
+- **TaskScheduler** runs one-shot and recurring jobs (daily, weekly, monthly, cron) with
+  suspend/reactivate/remove/update/replan commands in the terminal, and records the outcome of every
+  run.
+
+## Team collaboration: people and agents in the same workspace
+
+AgentBridge is the agent of a team, and the team's workspace is
+**[Team To Do](https://github.com/Graphene-Lab/team-to-do)** — a trustless collaborative task manager
+for Windows, Android and iOS, in six languages. The agent is a **member of the team**: a contact with
+its own name (the role it plays toward the boss — *Steward* by default, or the name in the mission),
+added by scanning a QR code that `/toolsetup` in the AgentBridge terminal shows on screen.
+
+**The agent as a colleague**
+
+- A task assigned to the agent in Team To Do is copied into the agent's task list with the same title
+  and description; the scheduler runs it when it is due.
+- At the end of every run the agent writes back a comment with what the task now says; on completion it
+  posts the outcome and completes the Team To Do task with that note; a failed run posts the reason.
+- The files of the task are attached to the Team To Do task the first time they are seen and again only
+  when they change.
+- The lifecycle stays in Team To Do: when the boss cancels, archives or transfers the task, or removes
+  the agent, the local task follows; a rejected completion reopens the task with the rejection reason.
+- The model cannot pause, rename or recur a mirrored task: scheduling and scope remain the boss's
+  decision.
+- If the router is unreachable the agent keeps its updates queued and sends them when it reconnects.
+
+**Chat with the agent**
+
+A message to the agent is added to the open task (or opens a new one) and gets a short reply in the
+user's language. The boss can ask about any open task and the last two closed ones; another member
+only about the tasks that concern them; an unknown sender is ignored. Team To Do is privacy-first:
+the two address books stay separate and only the Team To Do id crosses over.
+
+**How the team organises the work**
+
+- **Teams with roles** (owner, admin, member), invite links, and the choice between **Simple** mode
+  (direct assignment) and **Workflow** mode (inbox, acceptance, approval, rework, with escalation after
+  three reworks).
+- **Projects** with code, manager, status, period and progress; lists and tasks belong to a project;
+  task templates; drag-and-drop order.
+- **Tasks** with due date and time, optional start date, priority, estimated minutes, multi-assignee
+  state ("3 of 5 completed"), mandatory checklist, comments with mentions, attachments, voice notes,
+  stopwatch, multiple reminders, recurring tasks and **reference contacts** — the people the task is
+  about, which the agent turns into phone numbers from its address book so that a call from that
+  person reaches the task as context.
+- **Calendar and reports** — month and week views, my tasks or the whole team, and reports of
+  progress, estimated and actual minutes per project and of open, completed, overdue, on time and late
+  tasks per member; `.ics` export for any calendar, without the app talking to it.
+- **Employee mode** — a PIN restricts a device to executing its assignments: creating or assigning
+  tasks, lists, projects, broadcasts and Thank You points are disabled until the boss mode is unlocked.
+- **Thank You points** from 1 to 5 with a reputation flower, daily totals for the assignee, details
+  reserved to the owner or admin.
+- **Trustless by design** — the identity is a secp256k1 key pair with a twelve-word passphrase kept on
+  the device; packets travel encrypted and signed through a blind router that keeps no teams, tasks or
+  contacts; no Google, Firebase, push SDK, analytics or crash reporter; notifications in-app and by
+  email through your own SMTP server.
+
+**At the station and on the telephone**
+
+Two more faces of the same agent complete the workplace:
+
+- **[Operator Panel](https://github.com/Graphene-Lab/Operator-Panel)** — the operator at the work
+  station sees the production job, flags quantities done and scrapped and completes the work; machines
+  with OPC UA feed live counters and can be commanded, "dumb" machines get manual counters; panels are
+  HTML5/JavaScript, built and changed by a coding harness with versions and rollback.
+- **PhoneMission** *(separate repository)* — answers or places calls with a
+  mission character, keeps a contact card per person updated after every call, and hands the finished
+  conversation to the agent; a caller claiming to be the superior must state the access word, and the
+  open tasks about the caller reach the next call as deterministic context.
+
 ## Why this project does not trust the cloud
 
 In June 2013 *The Guardian* and *The Washington Post* published documents taken from the US National Security Agency by Edward Snowden, a former contractor. He had left the United States for Hong Kong in May 2013 carrying the material, and what he published showed a global surveillance system that collected communications from the servers of the largest internet companies. The reporting won both newspapers the **2014 Pulitzer Prize for Public Service**: these are not conspiracy theories, they are facts established by journalism that the Pulitzer Prize Board judged worthy of the highest award in the field ([PRISM](https://en.wikipedia.org/wiki/PRISM), [Edward Snowden](https://en.wikipedia.org/wiki/Edward_Snowden)).
@@ -423,14 +576,18 @@ feature-by-feature comparison with the closest alternatives in that space.
 
 | **Aspect** | **AgentBridge** | **OpenHuman** | **Claude Cowork** | **OpenClaw** | **Hermes Agent** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **One‑line positioning** | Self‑hosted AI personal assistant built to **replace humans in office work** — chat terminal and OpenAI‑compatible server in one process | Personal AI super‑intelligence – desktop "AI workstation" | AI colleague bringing Claude Code to non‑technical knowledge work | "Digital employee" – autonomous agent from chat to execution | Self‑evolving agent with built‑in learning loop |
+| **One‑line positioning** | Self‑hosted AI personal assistant built to **replace humans in office work** — chat terminal and OpenAI‑compatible server in one process, at the centre of an **ecosystem** that also runs the company's operations and the team's work | Personal AI super‑intelligence – desktop "AI workstation" | AI colleague bringing Claude Code to non‑technical knowledge work | "Digital employee" – autonomous agent from chat to execution | Self‑evolving agent with built‑in learning loop |
 | **Developer / backer** | Andrea Bruno (Graphene‑Lab) | tinyhumansai team | Anthropic | Peter Steinberger | Nous Research |
 | **Open‑source / license** | ✅ Open‑source (**AGPL v3.0**) — core and plugin tool engine fully open | ✅ Open‑source (GNU) | ❌ Proprietary | ✅ Open‑source (MIT) | ✅ Open‑source (MIT) |
 | **Target audience** | Businesses & professionals who want to automate **real office work** on their own hardware; privacy‑sensitive individuals | Knowledge workers who want out‑of‑the‑box UX & data sovereignty | Paid Claude users (Mac/Windows) needing complex file tasks | Developers & tech enthusiasts seeking flexibility & control | Developers & technical users wanting a long‑term self‑improving assistant |
 | **Ease of setup** | **Low** – one self‑contained archive (no .NET install) or one‑line installer; run the executable and chat | **Low (UI‑first)** – graphical desktop, one‑click OAuth | **Medium** – requires Claude desktop app | **High (CLI‑first)** – terminal, API keys, manual config | **High (CLI‑first)** – command‑line install & config |
-| **Key differentiator** | **Deterministic memory** (never forgets, zero wasted recall) + **structural sandbox** enforced by code, not prompts; one process = TUI + OpenAI API + MCP | Proactive pre‑loading; **Memory Tree** (hierarchical KG); TokenJuice compression (up to 80% cost saving) | Cloud‑persistent sessions (tasks continue after device close); sub‑agent coordination | Powerful execution (files, code, browser); 20+ messaging channels | **Closed learning loop** (creates/refines skills); cross‑session FTS5 memory |
+| **Key differentiator** | **Deterministic memory** (never forgets, zero wasted recall) + **structural sandbox** enforced by code, not prompts; one process = TUI + OpenAI API + MCP; **an ecosystem that runs the business** — ERP (AI ERP, Odoo), Power BI, legal, Team To Do, PhoneMission, Operator Panel | Proactive pre‑loading; **Memory Tree** (hierarchical KG); TokenJuice compression (up to 80% cost saving) | Cloud‑persistent sessions (tasks continue after device close); sub‑agent coordination | Powerful execution (files, code, browser); 20+ messaging channels | **Closed learning loop** (creates/refines skills); cross‑session FTS5 memory |
 | **Memory system** | **Proprietary Deterministic Memory** – indexes people, facts, documents, style & sessions into your own folders; exact‑context retrieval, no model re‑elaboration | **Memory Tree** – local SQLite + Obsidian‑compatible Markdown vault | **Projects** – persistent, isolated workspaces | Layered memory (transient, short‑term, long‑term, procedural) | Agent‑curated memory with periodic reminders & cross‑session recall |
-| **Tools / integrations** | DocumentTool (Word), SpreadsheetTool (Excel), PresentationTool, PDF reports, podcasts, WebTool, EMailTool (own SMTP/IMAP), FileTool, GitTool, TaskSchedulerTool, MapTool, FreeCADTool (parametric 3D CAD); MCP connector + any OpenAI client | 118+ third‑party services (one-click); built‑in web search, code tools | Local file ops (read/edit/create); spreadsheets & presentations | Plugin‑based skills; built‑in sandbox | Multi‑channel messaging (Telegram, Discord, etc.); cron‑like scheduled tasks |
+| **Tools / integrations** | DocumentTool (Word), SpreadsheetTool (Excel), PresentationTool, OfficeTool, OfficeSupportTool, PDF reports, podcasts, WebTool, EMailTool (own SMTP/IMAP), FileTool, GitTool, TaskSchedulerTool, MapTool, FreeCADTool (parametric 3D CAD), ErpTool (AI ERP), OdooTool (Odoo Community), PowerBITool (Power BI), LegalAssistantTool, PhoneMissionTool (telephony), OperatorPanelTool (shop floor); MCP connector + any OpenAI client | 118+ third‑party services (one-click); built‑in web search, code tools | Local file ops (read/edit/create); spreadsheets & presentations | Plugin‑based skills; built‑in sandbox | Multi‑channel messaging (Telegram, Discord, etc.); cron‑like scheduled tasks |
+| **Business management** | **ERP end to end** — AI ERP (ErpTool) and Odoo Community (OdooTool) driven under the ERP's own permissions: sales and purchase cycles, stock, invoices, payments, reports; mailbox polled into tasks; recurring scheduler with a closed-task journal; Power BI models (PowerBITool); cited legal opinions (LegalAssistantTool); deterministic memory over the company archive | No ERP, mailbox-to-task, BI or legal workflow documented | No ERP, mailbox-to-task, BI or legal workflow documented | No ERP, mailbox-to-task, BI or legal workflow documented | No ERP, mailbox-to-task, BI or legal workflow documented |
+| **Team collaboration** | **People and agents in one workspace** — Team To Do: teams with roles, projects, approval and rework workflow, comments, chat with the agent, reports per member and project, employee mode with PIN, Thank You points, end-to-end encryption; the agent is a team member with its own identity | No shared task platform documented | No human team workspace documented (sub-agent coordination only) | No team task platform documented | No team task platform documented |
+| **Shop floor / production** | Production jobs with steps, stations, quantities, dependencies and OPC UA telemetry; the operator works on Operator Panel (browser, Windows/Linux desktop, Android) and panels are built and versioned by a coding harness with rollback | Not documented | Not documented | Not documented | Not documented |
+| **Telephony** | SIP endpoint in the host (DTMF PIN, allow-list, outgoing calls, voice conversation) + PhoneMission missions that answer or place calls, keep contact cards and hand transcripts to the agent as tasks | Not documented | Not documented | Messaging channels (Telegram, Discord, etc.); no voice telephony documented | Not documented |
 | **Platform support** | Self‑hosted: Windows x64, Linux x64/ARM64, macOS (Intel / Apple Silicon); mini‑PC & edge class (RK3588 → Ryzen AI Max+ 395) | Desktop: macOS, Linux, Windows | Desktop: macOS, Windows; Web, mobile (iOS/Android), Chrome sidebar | Self‑hosted (local or private server) | $5 VPS, GPU clusters, serverless |
 | **Pricing model** | **Free** & fully open‑source (**AGPL v3.0**) — no subscription, BYOK/BYOM | **Freemium** – free OSS + optional unified subscription (auto‑routing) | **Subscription** – included in Claude Pro ($20/mo) and Max ($100–200/mo) | **100% free** – open‑source, BYOK | **100% free** – open‑source, BYOK |
 | **Security / privacy** | **Local‑first & trustless** – files, memory and the agent run on your machine; fully offline with a local model; GDPR‑ready anonymisation before any cloud model call; structural sandbox | **Local‑first** – data encrypted locally, fully offline capable | Folder‑level authorisation; commercial hosted service | **Local‑first** – all data on your machine, offline capable | Self‑hosted – full data sovereignty |
@@ -488,6 +645,17 @@ feature-by-feature comparison with the closest alternatives in that space.
   multi-files sets; pick the right tools per chat with `/tools` (alias `/agent`) or the API
   `model` field
   (any custom tool combination via the additive `tools` field).
+- **Run the company's operations** — ERP through ErpTool (AI ERP) or OdooTool (Odoo Community):
+  quotes, orders, deliveries, invoices, payments, purchases, stock, reports; mailbox polled into
+  tasks; recurring jobs; Power BI models; cited legal opinions.
+- **Work as a team** — Team To Do: the agent is a member of the team, takes assigned tasks, comments,
+  chats, reports progress and completes them; approvals and rework; employee mode with PIN; reports
+  per member and project.
+- **Run the shop floor** — OperatorPanelTool sends production jobs (steps, stations, quantities,
+  dependencies, OPC UA telemetry) to Operator Panel; the operator flags done and scrapped and
+  completes; panels are built and versioned by a coding harness.
+- **Answer the phone** — PhoneMission answers or places calls, keeps a contact card per person and
+  hands the finished conversation to the agent; the open tasks about the caller reach the next call.
 - **One conversation everywhere** — messages from the terminal go through the exact same
   endpoint any client uses, so you can chat in the TUI while a script keeps driving the
   agents on the same port, simultaneously.
@@ -564,18 +732,19 @@ The id is the number in the first column, so a long task name is never needed. A
 
 The tools everyone can use ship with the app. The niche ones — a legal assistant, a CAD bridge, an ERP connector — live in a public catalog and are installed only by the people who need them. `/store` lists them with the description, the version and whether they are already installed; `/store install <name>` downloads the plugin into `Tools/` and the host loads it within 30 seconds. The catalog is a single JSON file in [Graphene-Lab/AgentBridge-PluginStore](https://github.com/Graphene-Lab/AgentBridge-PluginStore): a new tool is one pull request away, and hosting it costs nothing.
 
-## The ecosystem: an AI-run MES, from a phone call to the shop floor
+## The ecosystem at work: an AI-run MES, from a phone call to the shop floor
 
-AgentBridge is not alone. Other applications of the same family work with it — each one a face of
-the same agent — and together they can run a small company's production: a **basic MES
-(Manufacturing Execution System) managed by the AI**. A MES is the layer between the customer
-order and the work at the station: it decides what has to be produced, where and how much, and
-follows the execution. Here that layer is the agent and its tools.
+The pieces described under [Business management](#business-management-the-agent-runs-the-companys-operations)
+and [Team collaboration](#team-collaboration-people-and-agents-in-the-same-workspace) are not separate
+stories: together they run a small company's production as a **basic MES (Manufacturing Execution
+System) managed by the AI**. A MES is the layer between the customer order and the work at the
+station: it decides what has to be produced, where and how much, and follows the execution. Here that
+layer is the agent and its tools.
 
 | Application | Its part in the ecosystem |
 | :--- | :--- |
 | **PhoneMission** *(separate repository)* | Answers and places phone calls, transcribes them and hands them to the agent: a customer ordering bread, a supplier confirming a delivery, a request that leaves something to do |
-| **[Team To Do](https://github.com/Graphene-Lab/team-to-do)** | The shared task list: tasks assigned to the agent by people, their comments, their progress; the agent works on a task when it is due and writes back what it did |
+| **[Team To Do](https://github.com/Graphene-Lab/team-to-do)** | The team workspace: tasks assigned to the agent by people, approvals and rework, comments, chat with the agent; the agent works on a task when it is due and writes back what it did |
 | **[OperatorPanelTool](https://github.com/Graphene-Lab/OperatorPanelTool)** | The plugin that turns a production task into a job — steps, station, quantity, unit, machine, OPC UA telemetry nodes — and follows it |
 | **[Operator Panel](https://github.com/Graphene-Lab/Operator-Panel)** | The app at the station: it shows the job to the operator (in a browser, as a desktop app on Windows or Linux, or on an Android tablet) and the operator flags what is done or scrapped; OPC UA machines, when present, feed live counters and can be commanded, on a "dumb" machine the panel shows manual counters; panels are HTML5/JavaScript and can be changed by a coding harness inside Operator Panel, on the agent's request, with versions and rollback |
 
