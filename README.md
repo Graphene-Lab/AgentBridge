@@ -626,6 +626,20 @@ The cross-repository map of the ecosystem — the plain-language description wit
 technical one, and the MES page — lives in the PhoneMission repository (`docs/ecosystem.md`,
 `docs/ecosystem-technical.md` and `docs/mes.md`).
 
+## Books about AgentBridge
+
+Six free books published on GitHub tell the story around this product; AgentBridge is the tool at
+their centre, not a mention in passing.
+
+| Book | Languages | What it is, and AgentBridge's part |
+| :--- | :--- | :--- |
+| **[Automate Your Business with AI](https://github.com/Graphene-Lab/automate-your-business-with-ai)** — *A No-Jargon Guide to the Future of Work* | EN · IT · FR · ES · DE · RU | The plain-words book for business owners: what AI is, how to keep data safe, how to run a first pilot. **Every automation in it is done with AgentBridge** — documents, spreadsheets, email, research, presentations and scheduled tasks — and the chapters on the ecosystem show AgentBridge as the assistant at the centre of a small AI-run MES |
+| **[Automating the Enterprise with AI and Odoo](https://github.com/Graphene-Lab/automating-the-enterprise)** | EN · IT · FR · ES · DE · RU | A small company automated with Odoo Community and **AgentBridge**: installation, ERP configuration, the assistant at work and 59 verified prompts, from a real installation. AgentBridge, through the OdooTool plugin, is the assistant that reads and writes inside the ERP |
+| **[The Data Analyst Who Pretends to Work](https://github.com/Graphene-Lab/the-data-analyst-who-pretends-to-work)** | EN · IT · FR · ES · DE · RU | What a data analyst really does, from dirty data to dashboards with Microsoft Power BI. **AgentBridge drives PowerBITool on a real Power BI Desktop model**: every table, measure and chart in the book was produced by the tool, not typed by hand |
+| **[MES in the Era of Industry 6.0](https://github.com/Graphene-Lab/mes-in-the-era-of-industry-6-0)** — *The Entire Production Process Managed by AI* | EN · IT · FR · ES · DE · RU | The manufacturing execution system gives up recording and hands decisions to an agent. **The agent described in these pages is AgentBridge** — private industrial cloud, a per-company MES-Tool plugin, deterministic memory, a telephone, a document engine and an ERP handshake — tested in ten factories |
+| **[Industry 6.0](https://github.com/Graphene-Lab/industry-6-0)** — *From the Intelligent Machine to the Autonomous Office* | EN · IT · FR · ES · DE · RU | From the intelligent machine to the autonomous office: the factory that perceives, decides and acts. **AgentBridge is the agent that runs at the edge** — on ARM64 hardware, in an edge-to-cloud maintenance loop where a work-order agent turns a remaining-life estimate into a scheduled intervention, with voice and terminal on the machine |
+| **[The Sixth Industrial Revolution](https://github.com/Graphene-Lab/the-sixth-industrial-revolution)** — *The Last Industrial Revolution That Will Involve Human Beings* | EN · IT | From the first steam engine to the office that keeps working after the lights go out: edge AI, the private zero-knowledge cloud, deterministic AI and the agentic office on the factory floor. **AgentBridge is the agentic assistant the book points to** — the tool, it says, that makes the "office at midnight" real |
+
 ## Documentation
 
 > **This README is only the opening presentation.** It gives the idea of the product and its main abilities. The repository carries the complete documentation: architecture, configuration, every command and endpoint, the benchmark method and its results. Read it before judging or evaluating the project — a summary cannot show how the parts fit together, or how the claims were measured.
